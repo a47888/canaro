@@ -544,6 +544,155 @@
     .key-num { font-size: 22px; }
     .btn-call { width: 52px; height: 52px; }
   }
+
+  /* ── v1.2.1: D-day badge · contact modal · prefs · menu editor ── */
+  .status-dday {
+    display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 8px;
+    border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft);
+    color: var(--accent-2); font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap;
+  }
+  .status-dday[hidden] { display: none; }
+  .banner-text { display: inline-block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+
+  /* Contact add/edit modal */
+  .cm-sheet { max-width: 420px; gap: 10px; }
+  .cm-field { display: flex; flex-direction: column; gap: 5px; }
+  .cm-label { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.005em; }
+  .cm-input {
+    width: 100%; min-height: 46px; border-radius: 11px; border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.035); color: var(--text); padding: 0 13px; font-size: 14px;
+    font-family: inherit; outline: none; font-variant-numeric: tabular-nums;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .cm-input::placeholder { color: var(--dim-text); }
+  .cm-input:focus { border-color: var(--accent-line); background: rgba(255,255,255,0.06); }
+  input[type="date"].cm-input { color-scheme: dark; min-width: 0; }
+  .cm-fav-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
+  .cm-fav-label { font-size: 13px; color: var(--text-2); font-weight: 600; }
+  .cm-toggle {
+    position: relative; width: 50px; height: 30px; border-radius: 999px; border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.05); cursor: pointer; padding: 0; flex-shrink: 0;
+    transition: background .16s ease, border-color .16s ease;
+  }
+  .cm-toggle::after { content: ""; position: absolute; inset: -8px -4px; }
+  .cm-knob {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--text-2); transition: transform .16s ease, background .16s ease;
+  }
+  .cm-toggle[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+  .cm-toggle[aria-checked="true"] .cm-knob { transform: translateX(20px); background: var(--accent-2); }
+  .cm-error { min-height: 16px; font-size: 11.5px; color: var(--miss); font-weight: 600; }
+  .cm-actions { display: flex; gap: 8px; }
+  .cm-actions .sheet-btn, .cm-actions .sheet-close { flex: 1; }
+  .sheet-btn.danger { border-color: rgba(224,112,112,0.5); background: rgba(224,112,112,0.14); color: #ffb4b4; }
+  .cm-link-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cm-link-btn {
+    min-height: 40px; padding: 0 8px; border-radius: 10px; border: none; background: transparent;
+    color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    text-decoration: underline; text-underline-offset: 3px;
+    transition: color .14s ease, background .14s ease;
+  }
+  .cm-link-btn:active { color: var(--accent-2); background: rgba(255,255,255,0.05); }
+  .c-badge {
+    display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 6px; border-radius: 6px;
+    border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-2);
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; vertical-align: middle; line-height: 1.5; flex-shrink: 0;
+  }
+  .c-name { display: flex; align-items: center; min-width: 0; }
+  .c-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-mini {
+    width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: var(--muted);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: background .15s ease, color .15s ease, transform .08s ease;
+  }
+  .edit-mini svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .edit-mini:active, .edit-mini:hover { color: var(--accent-2); background: var(--accent-soft); transform: scale(0.94); }
+  .perm-inline {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 6px; padding: 8px 10px 8px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.02); font-size: 11.5px; color: var(--muted);
+  }
+  .perm-inline .sheet-mini { min-height: 38px; }
+
+  /* Settings sheet: 2-column wide layout + pref/menu cards */
+  .settings-sheet .sheet-grid { display: flex; flex-direction: column; gap: 11px; }
+  .settings-sheet .sheet-col { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+  @media (min-width: 900px) and (min-height: 540px) {
+    .settings-sheet { max-width: 940px; }
+    .settings-sheet .sheet-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  }
+  .pref-card, .menu-card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px 12px;
+    background: rgba(255,255,255,0.018); display: flex; flex-direction: column; gap: 8px;
+  }
+  .pref-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pref-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.005em; }
+  .pref-row { display: flex; gap: 8px; align-items: flex-end; }
+  .pref-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .pref-field.date-field { flex: 0 0 138px; }
+  .pref-field .cm-input { min-height: 42px; font-size: 13px; }
+  .pref-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .menu-card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .menu-card-main { min-width: 0; }
+  .menu-card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .menu-card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet-actions .sheet-close { grid-column: 1 / -1; }
+  @media (min-width: 900px) and (min-height: 540px) {
+    .sheet-actions { grid-template-columns: 1fr 1.25fr 0.75fr; }
+    .sheet-actions .sheet-close { grid-column: auto; }
+  }
+  .sheet-btn.accent { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); font-weight: 700; }
+
+  /* Menu page head + edit toggle */
+  .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+  .menu-head-title { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.01em; }
+  .menu-edit-btn {
+    min-height: 40px; padding: 0 14px; border-radius: 11px; border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.035); color: var(--text-2); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 7px;
+    transition: background .14s ease, border-color .14s ease, color .14s ease, transform .08s ease;
+  }
+  .menu-edit-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .menu-edit-btn:active { transform: scale(0.96); background: var(--panel-press); border-color: var(--accent-line); color: var(--accent-2); }
+
+  /* Menu edit sheet */
+  .me-sheet { max-width: 960px; gap: 10px; }
+  .me-tip { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .me-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .me-slot {
+    position: relative; display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 8px 10px;
+    border-radius: 13px; border: 1px solid var(--line); background: rgba(255,255,255,0.025);
+    color: var(--text); cursor: pointer; font-family: inherit; text-align: left;
+    transition: border-color .14s ease, background .14s ease, transform .08s ease;
+  }
+  .me-slot:active { transform: scale(0.98); }
+  .me-slot.selected { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .me-slot-idx { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 12px; }
+  .me-slot svg { width: 19px; height: 19px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .me-slot-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-toolbar { display: flex; align-items: center; gap: 8px; }
+  .me-toolbar .sheet-mini { min-height: 40px; }
+  .me-toolbar .me-spacer { flex: 1; }
+  .me-picker-label { font-size: 11.5px; color: var(--text-2); font-weight: 600; min-height: 17px; }
+  .me-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; }
+  .me-app {
+    display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 6px 9px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--text-2);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit; text-align: left;
+    transition: border-color .14s ease, background .14s ease, color .14s ease, transform .08s ease;
+  }
+  .me-app svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .me-app span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-app.current { border-color: var(--accent-line); color: var(--accent-2); background: var(--accent-soft); }
+  .me-app:active { transform: scale(0.97); background: var(--panel-press); }
+  @media (max-width: 899px), (max-height: 539px) {
+    .me-sheet { max-width: 560px; }
+    .me-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .me-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -555,7 +704,7 @@
     <div class="status-left">
       <span class="status-time" id="topTime">--:--</span>
       <span class="status-sep"></span>
-      <span class="status-car"><span class="status-dot"></span>LF 쏘나타 1.6T</span>
+      <span class="status-car"><span class="status-dot"></span><span class="banner-text" id="bannerText">LF 쏘나타 1.6T</span><span class="status-dday" id="ddayBadge" hidden></span></span>
     </div>
     <div class="status-right">
       <span class="status-mode" id="topMode">오토 대기</span>
@@ -623,7 +772,7 @@
             <div class="map-bottom">
               <div>
                 <div class="map-title">서울 · 출발 준비 완료</div>
-                <div class="map-sub">눌러서 안드로이드 오토 / 티맵 실행</div>
+                <div class="map-sub">눌러서 안드로이드 오토 실행</div>
               </div>
               <button class="map-cta" id="aaBtn" type="button">오토 실행</button>
             </div>
@@ -733,6 +882,13 @@
 
     <!-- All apps menu -->
     <section class="page" id="pageMenu">
+      <div class="menu-head">
+        <span class="menu-head-title">전체 앱</span>
+        <button class="menu-edit-btn" id="menuEditBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+          <span>메뉴 편집</span>
+        </button>
+      </div>
       <div class="menu-grid" id="menuGrid"></div>
     </section>
   </main>
@@ -768,62 +924,152 @@
 
 <!-- Settings sheet -->
 <div class="sheet-bg" id="sheetBg">
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
+  <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
     <div class="sheet-head">
       <h2>런처 설정</h2>
-      <span class="sheet-ver" id="sheetVer">v1.2.0</span>
+      <span class="sheet-ver" id="sheetVer">v1.2.1</span>
     </div>
-    <div class="theme-row">
-      <span class="theme-label">포인트 컬러</span>
-      <div class="swatches">
-        <button class="swatch active" data-color="blue" style="background:#66b2ff" aria-label="아이스 블루" type="button"></button>
-        <button class="swatch" data-color="white" style="background:#e8edf5" aria-label="실버 화이트" type="button"></button>
-        <button class="swatch" data-color="cyan" style="background:#7cc8e0" aria-label="아이스 시안" type="button"></button>
-        <button class="swatch" data-color="amber" style="background:#d9a87c" aria-label="웜 앰버" type="button"></button>
-      </div>
-    </div>
-    <div class="sheet-list">
-      <div class="sheet-row">
-        <div class="sheet-row-main">
-          <div class="sheet-row-title">미디어 연동 (알림 액세스)</div>
-          <div class="sheet-row-sub" id="permNotifState">확인 중...</div>
+    <div class="sheet-grid">
+      <div class="sheet-col">
+        <div class="theme-row">
+          <span class="theme-label">포인트 컬러</span>
+          <div class="swatches">
+            <button class="swatch active" data-color="blue" style="background:#66b2ff" aria-label="아이스 블루" type="button"></button>
+            <button class="swatch" data-color="white" style="background:#e8edf5" aria-label="실버 화이트" type="button"></button>
+            <button class="swatch" data-color="cyan" style="background:#7cc8e0" aria-label="아이스 시안" type="button"></button>
+            <button class="swatch" data-color="amber" style="background:#d9a87c" aria-label="웜 앰버" type="button"></button>
+          </div>
         </div>
-        <button class="sheet-mini" id="permNotifBtn" type="button">권한 켜기</button>
-      </div>
-      <div class="sheet-row">
-        <div class="sheet-row-main">
-          <div class="sheet-row-title">연락처</div>
-          <div class="sheet-row-sub" id="permContactsState">확인 중...</div>
+        <div class="sheet-list">
+          <div class="sheet-row">
+            <div class="sheet-row-main">
+              <div class="sheet-row-title">미디어 연동 (알림 액세스)</div>
+              <div class="sheet-row-sub" id="permNotifState">확인 중...</div>
+            </div>
+            <button class="sheet-mini" id="permNotifBtn" type="button">권한 켜기</button>
+          </div>
+          <div class="sheet-row">
+            <div class="sheet-row-main">
+              <div class="sheet-row-title">연락처</div>
+              <div class="sheet-row-sub" id="permContactsState">확인 중...</div>
+            </div>
+            <button class="sheet-mini" id="permContactsBtn" type="button">권한 허용</button>
+          </div>
+          <div class="sheet-row">
+            <div class="sheet-row-main">
+              <div class="sheet-row-title">최근 통화</div>
+              <div class="sheet-row-sub" id="permCallLogState">확인 중...</div>
+            </div>
+            <button class="sheet-mini" id="permCallLogBtn" type="button">권한 허용</button>
+          </div>
         </div>
-        <button class="sheet-mini" id="permContactsBtn" type="button">권한 허용</button>
-      </div>
-      <div class="sheet-row">
-        <div class="sheet-row-main">
-          <div class="sheet-row-title">최근 통화</div>
-          <div class="sheet-row-sub" id="permCallLogState">확인 중...</div>
+        <div class="ota-card">
+          <div class="ota-head">
+            <span class="ota-title">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+              화면 업데이트
+            </span>
+            <span class="ota-chip" id="otaVersionChip">내장 v1.2.1</span>
+          </div>
+          <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
+          <div class="ota-actions">
+            <button class="ota-btn primary" id="otaCheckBtn" type="button">업데이트 확인</button>
+            <button class="ota-btn" id="otaResetBtn" type="button">기본 화면 복구</button>
+          </div>
         </div>
-        <button class="sheet-mini" id="permCallLogBtn" type="button">권한 허용</button>
+      </div>
+      <div class="sheet-col">
+        <div class="pref-card">
+          <div class="pref-head">
+            <span class="pref-title">상단 문구 · D-day</span>
+            <span class="ota-chip" id="prefChip">기본값</span>
+          </div>
+          <div class="pref-field">
+            <label class="pref-label" for="bannerInput">상단 문구</label>
+            <input class="cm-input" id="bannerInput" type="text" maxlength="24" placeholder="LF 쏘나타 1.6T" autocomplete="off">
+          </div>
+          <div class="pref-row">
+            <div class="pref-field">
+              <label class="pref-label" for="ddayTitleInput">기념일 제목 (선택)</label>
+              <input class="cm-input" id="ddayTitleInput" type="text" maxlength="16" placeholder="예: 여행" autocomplete="off">
+            </div>
+            <div class="pref-field date-field">
+              <label class="pref-label" for="ddayDateInput">날짜</label>
+              <input class="cm-input" id="ddayDateInput" type="date">
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-row">
+            <div class="menu-card-main">
+              <div class="menu-card-title">메뉴 편집</div>
+              <div class="menu-card-sub">메뉴 8칸을 원하는 앱으로 바꿔요</div>
+            </div>
+            <button class="sheet-mini" id="openMenuEditBtn" type="button">편집</button>
+          </div>
+        </div>
+        <p class="sheet-p">안드로이드 13 이상에서 '카나로 Q 런처'가 알림 액세스 목록에 보이지 않으면 설정 &gt; 앱 &gt; 카나로 Q 런처 &gt; 우측 상단 메뉴 &gt; 제한된 설정 허용을 먼저 켜 주세요.</p>
       </div>
     </div>
-    <div class="ota-card">
-      <div class="ota-head">
-        <span class="ota-title">
-          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
-          화면 업데이트
-        </span>
-        <span class="ota-chip" id="otaVersionChip">내장 v1.2.0</span>
-      </div>
-      <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
-      <div class="ota-actions">
-        <button class="ota-btn primary" id="otaCheckBtn" type="button">업데이트 확인</button>
-        <button class="ota-btn" id="otaResetBtn" type="button">기본 화면 복구</button>
-      </div>
-    </div>
-    <p class="sheet-p">안드로이드 13 이상에서 '카나로 Q 런처'가 알림 액세스 목록에 보이지 않으면 설정 &gt; 앱 &gt; 카나로 Q 런처 &gt; 우측 상단 메뉴 &gt; 제한된 설정 허용을 먼저 켜 주세요.</p>
     <div class="sheet-actions">
+      <button class="sheet-btn accent" id="openKanaroSettingsBtn" type="button">카나로 설정 열기</button>
       <button class="sheet-btn" id="openSystemSettingsBtn" type="button">안드로이드 시스템 설정 열기</button>
       <button class="sheet-close" id="closeSheet" type="button">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- Contact add/edit modal (런처 자체 저장) -->
+<div class="sheet-bg" id="contactModalBg">
+  <div class="sheet cm-sheet" role="dialog" aria-modal="true" aria-label="연락처 추가·편집">
+    <div class="sheet-head">
+      <h2 id="contactModalTitle">연락처 추가</h2>
+      <span class="sheet-ver" id="contactModalChip">런처 저장</span>
+    </div>
+    <div class="cm-field">
+      <label class="cm-label" for="cmName">이름</label>
+      <input class="cm-input" id="cmName" type="text" maxlength="40" placeholder="이름 (선택)" autocomplete="off">
+    </div>
+    <div class="cm-field">
+      <label class="cm-label" for="cmPhone">전화번호</label>
+      <input class="cm-input" id="cmPhone" type="tel" maxlength="24" placeholder="010-0000-0000" inputmode="tel" autocomplete="off">
+    </div>
+    <div class="cm-fav-row">
+      <span class="cm-fav-label">즐겨찾기</span>
+      <button class="cm-toggle" id="cmFavToggle" type="button" role="switch" aria-checked="false" aria-label="즐겨찾기">
+        <span class="cm-knob"></span>
+      </button>
+    </div>
+    <div class="cm-error" id="cmError" role="alert"></div>
+    <div class="cm-actions">
+      <button class="sheet-btn" id="cmDeleteBtn" type="button">삭제</button>
+      <button class="sheet-close" id="cmSaveBtn" type="button">저장</button>
+    </div>
+    <div class="cm-link-row">
+      <button class="cm-link-btn" id="cmOpenAppBtn" type="button">연락처 앱으로 열기</button>
+      <button class="cm-link-btn" id="cmCancelBtn" type="button">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu edit sheet -->
+<div class="sheet-bg" id="menuEditBg">
+  <div class="sheet me-sheet" role="dialog" aria-modal="true" aria-label="메뉴 편집">
+    <div class="sheet-head">
+      <h2>메뉴 편집</h2>
+      <span class="sheet-ver" id="menuEditChip">8칸</span>
+    </div>
+    <p class="me-tip">칸을 하나 고른 뒤 원하는 앱을 누르면 바로 바뀌어요. 순서는 ← → 버튼으로 옮겨요.</p>
+    <div class="me-slots" id="menuEditSlots"></div>
+    <div class="me-toolbar">
+      <button class="sheet-mini" id="meMovePrev" type="button">← 앞으로</button>
+      <button class="sheet-mini" id="meMoveNext" type="button">뒤로 →</button>
+      <span class="me-spacer"></span>
+      <button class="sheet-mini" id="meResetBtn" type="button">기본값으로</button>
+      <button class="sheet-mini" id="meDoneBtn" type="button">완료</button>
+    </div>
+    <div class="me-picker-label" id="mePickerLabel">바꿀 칸을 먼저 선택하세요</div>
+    <div class="me-picker" id="menuEditPicker"></div>
   </div>
 </div>
 
@@ -964,6 +1210,12 @@
     contactTab: 'all',
     searchQuery: '',
     dialRaw: '',
+    customContacts: [],
+    contactModal: { mode: 'add', id: '', fav: false, confirmDelete: false },
+    bannerText: '',
+    dday: { title: '', date: '' },
+    menuSlots: [],
+    menuEdit: { open: false, selected: -1 },
     media: {
       hasPermission: false, audioActive: false, hasSession: false,
       title: '', artist: '', album: '', packageName: '', appName: '',
@@ -973,8 +1225,8 @@
     volume: { percent: 65, muted: false },
     draggingVolume: false,
     ota: {
-      bundled: '1.2.0', bundledBuild: 3,
-      active: '1.2.0', activeBuild: 3,
+      bundled: '1.2.1', bundledBuild: 4,
+      active: '1.2.1', activeBuild: 4,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: '',
@@ -1013,16 +1265,27 @@
     { title: '신호등', artist: '이무진', album: 'Room Vol.1', duration: 197000 }
   ];
 
+  // 메뉴 앱 라이브러리 (8칸 슬롯 + 편집 후보 풀)
   var MENU_APPS = [
-    { name: '안드로이드 오토', pkg: 'aa', svg: '<polygon points="12 3 21 19 12 15 3 19 12 3"/>' },
-    { name: '티맵', pkg: 'com.skt.tmap.ku', svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>' },
-    { name: '네이버 지도', pkg: 'com.nhn.android.nmap', svg: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><path d="M9 3v15M15 6v15"/>' },
-    { name: '유튜브 뮤직', pkg: 'com.google.android.apps.youtube.music', svg: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
-    { name: '유튜브', pkg: 'com.google.android.youtube', svg: '<rect x="3" y="6" width="18" height="12" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/>' },
-    { name: 'FM 라디오', pkg: 'com.syu.radio', svg: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4"/><circle cx="9" cy="14" r="2"/><path d="M14 13h4M14 16h4"/>' },
-    { name: '전화 · 연락처', pkg: 'phone', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>' },
-    { name: 'DSP · 음향', pkg: 'com.syu.eq', svg: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>' }
+    { id: 'aa', name: '안드로이드 오토', pkg: 'aa', svg: '<polygon points="12 3 21 19 12 15 3 19 12 3"/>' },
+    { id: 'chrome', name: '크롬', pkg: 'com.android.chrome', svg: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3v5.6"/><path d="M4.4 16.4l4.6-2.7"/><path d="M19.6 16.4l-4.6-2.7"/>' },
+    { id: 'navermap', name: '네이버 지도', pkg: 'com.nhn.android.nmap', svg: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><path d="M9 3v15M15 6v15"/>' },
+    { id: 'ytmusic', name: '유튜브 뮤직', pkg: 'com.google.android.apps.youtube.music', svg: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
+    { id: 'youtube', name: '유튜브', pkg: 'com.google.android.youtube', svg: '<rect x="3" y="6" width="18" height="12" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/>' },
+    { id: 'fmradio', name: 'FM 라디오', pkg: 'com.syu.radio', svg: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4"/><circle cx="9" cy="14" r="2"/><path d="M14 13h4M14 16h4"/>' },
+    { id: 'phone', name: '전화 · 연락처', pkg: 'phone', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>' },
+    { id: 'dsp', name: 'DSP · 음향', pkg: 'com.syu.eq', svg: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>' },
+    { id: 'kanaro_settings', name: '카나로 설정', pkg: 'kanaro_settings', svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.16.07.33.1.51.1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
+    { id: 'googlemaps', name: '구글 지도', pkg: 'com.google.android.apps.maps', svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>' },
+    { id: 'melon', name: '멜론', pkg: 'com.iloen.melon', svg: '<circle cx="12" cy="12" r="9"/><path d="M10 16V8l6-1.5V14"/><circle cx="8" cy="16" r="2"/><circle cx="14" cy="14" r="2"/>' },
+    { id: 'spotify', name: '스포티파이', pkg: 'com.spotify.music', svg: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.8 9 .8"/><path d="M8 12.4c2.5-.8 5.2-.6 7.2.6"/><path d="M8.6 15.2c1.9-.6 3.9-.4 5.4.5"/>' },
+    { id: 'files', name: '파일 관리', pkg: 'com.android.documentsui', svg: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+    { id: 'browser', name: '웹 브라우저', pkg: 'com.android.browser', svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>' },
+    { id: 'system_settings', name: '시스템 설정', pkg: 'system_settings', svg: '<path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h6M14 17h6"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="17" r="2"/>' },
+    { id: 'tmap', name: '티맵', pkg: 'com.skt.tmap.ku', svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>' },
+    { id: 'kakaonavi', name: '카카오내비', pkg: 'com.loc.navi', svg: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>' }
   ];
+  var DEFAULT_MENU_SLOTS = ['aa', 'chrome', 'navermap', 'ytmusic', 'youtube', 'fmradio', 'phone', 'dsp'];
 
   var ICON_STAR = '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
   var ICON_PHONE = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
@@ -1299,10 +1562,13 @@
           loadContacts(state.searchQuery);
           toast('연락처 권한이 허용됐어요');
         } else if (!granted && was) {
+          reloadCustomContacts();
+          loadContacts(state.searchQuery);
           toast('연락처 권한이 필요해요');
+        } else {
+          renderContacts();
         }
         renderPermissionUi();
-        renderContacts();
       } else if (kind === 'calllog') {
         var wasL = state.callLogPermission;
         state.callLogPermission = !!granted;
@@ -1335,10 +1601,9 @@
       var changed = (cp !== state.contactsPermission) || (lp !== state.callLogPermission);
       state.contactsPermission = cp;
       state.callLogPermission = lp;
-      if (cp) {
-        loadContacts(state.searchQuery);
-        if (state.searchQuery.trim() !== '') loadAllContacts();
-      }
+      reloadCustomContacts();
+      loadContacts(state.searchQuery);
+      if (cp && state.searchQuery.trim() !== '') loadAllContacts();
       if (lp) loadCallLogs();
       if (changed) renderPermissionUi();
       renderContacts();
@@ -1385,6 +1650,262 @@
     bridgeCall('launchApp', pkg);
   }
 
+  // ---------- 런처 자체 저장 연락처 (kanaro_custom_contacts) ----------
+  var CUSTOM_CONTACTS_KEY = 'kanaro_custom_contacts';
+  var ICON_EDIT = '<svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>';
+
+  function normalizeCustomContact(x, i) {
+    if (!x || typeof x !== 'object') return null;
+    var digits = cleanDigits(x.number || x.digits || '');
+    if (!digits) return null;
+    return {
+      id: String(x.id || ('c_' + i)),
+      name: String(x.name == null ? '' : x.name).trim().slice(0, 40),
+      number: formatKR(digits),
+      digits: digits,
+      type: '런처',
+      starred: !!x.starred,
+      custom: true
+    };
+  }
+
+  function readCustomContacts() {
+    try {
+      var raw = localStorage.getItem(CUSTOM_CONTACTS_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.forEach(function(x, i) {
+        var c = normalizeCustomContact(x, i);
+        if (c) out.push(c);
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+
+  function writeCustomContacts(list) {
+    try {
+      var packed = (Array.isArray(list) ? list : []).map(function(c) {
+        return { id: c.id, name: c.name || '', number: formatKR(c.digits || c.number || ''), digits: c.digits, starred: !!c.starred };
+      });
+      localStorage.setItem(CUSTOM_CONTACTS_KEY, JSON.stringify(packed));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function reloadCustomContacts() {
+    state.customContacts = readCustomContacts();
+  }
+
+  function customMatchesQuery(c, ql, qd) {
+    if (!ql) return true;
+    var nm = String(c.name || '').toLowerCase();
+    var d = String(c.digits || '');
+    return nm.indexOf(ql) >= 0 || (qd && d.indexOf(qd) >= 0);
+  }
+
+  // 시스템 연락처 목록에 런처 자체 저장 연락처를 병합 (같은 번호는 저장한 쪽 우선)
+  function mergeCustomContacts(baseList, q) {
+    var ql = String(q == null ? '' : q).trim().toLowerCase();
+    var qd = ql.replace(/\D/g, '');
+    var customs = (state.customContacts || []).filter(function(c) { return customMatchesQuery(c, ql, qd); });
+    var cdigits = {};
+    customs.forEach(function(c) { if (c.digits) cdigits[c.digits] = true; });
+    var base = Array.isArray(baseList) ? baseList : [];
+    var rest = base.filter(function(c) {
+      var d = String(c.digits || cleanDigits(c.number || ''));
+      return !(d && cdigits[d]);
+    });
+    return customs.concat(rest);
+  }
+
+  function refreshContactsAfterCustomChange() {
+    reloadCustomContacts();
+    loadContacts(state.searchQuery);
+    if (!PREVIEW && state.contactsPermission && state.searchQuery.trim() !== '') loadAllContacts();
+  }
+
+  // ---------- 연락처 추가·편집 모달 ----------
+  function contactModalOpen() {
+    var bg = $('contactModalBg');
+    return !!(bg && bg.classList.contains('open'));
+  }
+
+  function setContactModalFav(on) {
+    var v = !!on;
+    state.contactModal.fav = v;
+    var btn = $('cmFavToggle');
+    if (btn) {
+      btn.setAttribute('aria-checked', v ? 'true' : 'false');
+      btn.classList.toggle('active', v);
+    }
+  }
+
+  function setContactModalError(msg) {
+    var e = $('cmError');
+    if (e) e.textContent = msg || '';
+  }
+
+  function resetDeleteButton() {
+    var del = $('cmDeleteBtn');
+    if (!del) return;
+    state.contactModal.confirmDelete = false;
+    del.classList.remove('danger');
+    del.textContent = '삭제';
+  }
+
+  function openContactModal(opts) {
+    opts = opts || {};
+    var mode = opts.mode === 'edit' ? 'edit' : 'add';
+    state.contactModal = { mode: mode, id: String(opts.id || ''), fav: !!opts.starred, confirmDelete: false };
+    $('contactModalTitle').textContent = mode === 'edit' ? '연락처 편집' : '연락처 추가';
+    $('contactModalChip').textContent = mode === 'edit' ? '런처 저장' : '새 연락처';
+    $('cmName').value = String(opts.name || '');
+    var rawPhone = String(opts.phone || '');
+    $('cmPhone').value = rawPhone ? (cleanDigits(rawPhone) ? formatKR(cleanDigits(rawPhone)) : rawPhone) : '';
+    setContactModalFav(!!opts.starred);
+    setContactModalError('');
+    resetDeleteButton();
+    $('cmDeleteBtn').hidden = mode !== 'edit';
+    $('contactModalBg').classList.add('open');
+    try { $('cmName').focus(); } catch (e) { /* 무시 */ }
+  }
+
+  function closeContactModal() {
+    var bg = $('contactModalBg');
+    if (bg) bg.classList.remove('open');
+    setContactModalError('');
+  }
+
+  function openEditContactModal(id) {
+    var list = readCustomContacts();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        openContactModal({ mode: 'edit', id: list[i].id, name: list[i].name, phone: list[i].digits, starred: list[i].starred });
+        return;
+      }
+    }
+    toast('연락처를 찾지 못했어요');
+  }
+
+  function toggleContactModalFav() {
+    if (!state.contactModal) return;
+    setContactModalFav(!state.contactModal.fav);
+  }
+
+  function onContactModalInput() {
+    setContactModalError('');
+    if (state.contactModal && state.contactModal.confirmDelete) resetDeleteButton();
+  }
+
+  function onContactPhoneInput() {
+    var elp = $('cmPhone');
+    if (!elp) return;
+    var v = String(elp.value || '');
+    if (/^[0-9\-\s]+$/.test(v)) elp.value = formatKR(v);
+    onContactModalInput();
+  }
+
+  function submitContactModal() {
+    var nameEl = $('cmName');
+    var phoneEl = $('cmPhone');
+    var name = String((nameEl && nameEl.value) || '').trim().slice(0, 40);
+    var rawPhone = String((phoneEl && phoneEl.value) || '').trim();
+    var digits = cleanDigits(rawPhone);
+    if (!digits || digits.length < 2) {
+      setContactModalError('전화번호를 입력해 주세요');
+      try { phoneEl.focus(); } catch (e) { /* 무시 */ }
+      return false;
+    }
+    if (digits.length > 15) {
+      setContactModalError('전화번호가 너무 길어요');
+      return false;
+    }
+    var list = readCustomContacts();
+    var fav = !!state.contactModal.fav;
+    var isEdit = state.contactModal.mode === 'edit';
+    var done = false;
+    if (isEdit) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === state.contactModal.id) {
+          list[i].name = name;
+          list[i].digits = digits;
+          list[i].number = formatKR(digits);
+          list[i].starred = fav;
+          done = true;
+          break;
+        }
+      }
+    }
+    if (!done) {
+      // 같은 번호가 이미 저장돼 있으면 그 항목을 업데이트
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].digits === digits) {
+          if (name) list[j].name = name;
+          list[j].starred = list[j].starred || fav;
+          done = true;
+          break;
+        }
+      }
+      if (!done) {
+        list.push({
+          id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+          name: name,
+          number: formatKR(digits),
+          digits: digits,
+          starred: fav
+        });
+      }
+    }
+    if (!writeCustomContacts(list)) {
+      setContactModalError('저장하지 못했어요 (저장 공간 확인)');
+      return false;
+    }
+    closeContactModal();
+    refreshContactsAfterCustomChange();
+    toast(isEdit ? '연락처를 수정했어요' : '연락처를 저장했어요');
+    return true;
+  }
+
+  function deleteCustomContactById(id) {
+    var list = readCustomContacts();
+    var next = list.filter(function(c) { return c.id !== id; });
+    if (next.length === list.length) return false;
+    if (!writeCustomContacts(next)) return false;
+    closeContactModal();
+    refreshContactsAfterCustomChange();
+    toast('연락처를 삭제했어요');
+    return true;
+  }
+
+  function onDeleteContactClick() {
+    if (!state.contactModal || state.contactModal.mode !== 'edit') return;
+    var del = $('cmDeleteBtn');
+    if (!state.contactModal.confirmDelete) {
+      state.contactModal.confirmDelete = true;
+      if (del) { del.textContent = '한 번 더 누르면 삭제'; del.classList.add('danger'); }
+      return;
+    }
+    deleteCustomContactById(state.contactModal.id);
+  }
+
+  function openContactInContactsApp() {
+    var name = String(($('cmName') && $('cmName').value) || '').trim().slice(0, 40);
+    var digits = cleanDigits(($('cmPhone') && $('cmPhone').value) || '');
+    if (!digits || digits.length < 2) {
+      setContactModalError('전화번호를 입력해 주세요');
+      return;
+    }
+    if (PREVIEW) {
+      toast(formatKR(digits) + ' · 연락처 앱 저장 화면 연결 (기기에서 열림)');
+      return;
+    }
+    bridgeCall('addContact', name, digits);
+    closeContactModal();
+    toast('연락처 앱으로 여는 중...');
+  }
+
   // ---------- 연락처 ----------
   function favKey(digits) { return 'kanaro_fav_' + digits; }
   function isFav(c) {
@@ -1392,6 +1913,20 @@
     try { return localStorage.getItem(favKey(c.digits)) === '1'; } catch (e) { return false; }
   }
   function toggleFav(c) {
+    if (c && c.custom) {
+      var list = readCustomContacts();
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === c.id) {
+          list[i].starred = !list[i].starred;
+          if (writeCustomContacts(list)) {
+            toast((c.name || '연락처') + (list[i].starred ? ' 즐겨찾기 고정' : ' 즐겨찾기 해제'));
+            refreshContactsAfterCustomChange();
+            return;
+          }
+        }
+      }
+      return;
+    }
     if (c.starred) { toast('연락처 앱에서 지정된 즐겨찾기예요'); return; }
     try {
       if (localStorage.getItem(favKey(c.digits)) === '1') {
@@ -1411,7 +1946,7 @@
     if (PREVIEW) {
       var ql = q.trim().toLowerCase();
       var qd = ql.replace(/\D/g, '');
-      state.contacts = SAMPLE_CONTACTS
+      var sample = SAMPLE_CONTACTS
         .filter(function(c) {
           if (!ql) return true;
           return c.name.toLowerCase().indexOf(ql) >= 0 || (qd && c.digits.indexOf(qd) >= 0);
@@ -1419,11 +1954,14 @@
         .map(function(c, i) {
           return { id: i + 1, name: c.name, number: c.number, digits: c.digits, type: c.type, starred: false };
         });
+      state.contacts = mergeCustomContacts(sample, q);
     } else {
-      var raw = bridgeCall('getContacts', q);
       var arr = [];
-      try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
-      state.contacts = Array.isArray(arr) ? arr : [];
+      if (state.contactsPermission) {
+        var raw = bridgeCall('getContacts', q);
+        try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
+      }
+      state.contacts = mergeCustomContacts(Array.isArray(arr) ? arr : [], q);
     }
     state.contactsLoaded = true;
     if (q.trim() === '') {
@@ -1435,17 +1973,20 @@
 
   function loadAllContacts() {
     if (PREVIEW) return;
-    var raw = bridgeCall('getContacts', '');
     var arr = [];
-    try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
-    state.contactsAll = Array.isArray(arr) ? arr : [];
+    if (state.contactsPermission) {
+      var raw = bridgeCall('getContacts', '');
+      try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
+    }
+    state.contactsAll = mergeCustomContacts(Array.isArray(arr) ? arr : [], '');
     state.contactsAllLoaded = true;
   }
 
   function findContactByDigits(digits) {
     var d = String(digits || '').replace(/\D/g, '');
     if (!d) return null;
-    var list = (state.contactsAll && state.contactsAll.length) ? state.contactsAll : state.contacts;
+    var base = (state.contactsAll && state.contactsAll.length) ? state.contactsAll : state.contacts;
+    var list = (state.customContacts || []).concat(base || []);
     for (var i = 0; i < list.length; i++) {
       var cd = String(list[i].digits || '').replace(/\D/g, '');
       if (!cd) continue;
@@ -1479,16 +2020,8 @@
   }
 
   function saveContact(name, phone) {
-    var cleaned = String(phone == null ? '' : phone).replace(/[^0-9*#+]/g, '').slice(0, 24);
-    if (cleaned && (cleaned.match(/\d/g) || []).length < 2) {
-      toast('전화번호를 확인해 주세요');
-      return;
-    }
-    if (PREVIEW) {
-      toast((cleaned ? formatKR(cleaned) : '새 연락처') + ' 저장 화면 연결 (기기에서 열림)');
-      return;
-    }
-    bridgeCall('addContact', String(name || '').trim(), cleaned);
+    // 이제 외부 연락처 앱 대신 런처 자체 저장 모달을 연다 (번호는 자동 입력)
+    openContactModal({ mode: 'add', name: name || '', phone: phone || '' });
   }
 
   function renderCallLogs(listEl, countEl) {
@@ -1590,26 +2123,10 @@
       return;
     }
 
-    if (!state.contactsPermission) {
-      countEl.textContent = '권한 필요';
-      var box = el('div', 'empty-box');
-      box.appendChild(el('strong', null, '연락처 권한이 필요해요'));
-      box.appendChild(el('p', null, '권한을 허용하면 기기 연락처를 검색하고 바로 전화를 걸 수 있어요.'));
-      var btn = el('button', 'perm-btn', '연락처 권한 허용');
-      btn.type = 'button';
-      btn.addEventListener('click', requestContactsPermission);
-      box.appendChild(btn);
-      var link = el('button', 'mini-link', '앱 설정 열기');
-      link.type = 'button';
-      link.addEventListener('click', openAppSettings);
-      box.appendChild(link);
-      listEl.appendChild(box);
-      return;
-    }
-
     var q = state.searchQuery.trim().toLowerCase();
     var qd = q.replace(/\D/g, '');
-    var items = state.contacts.filter(function(c) {
+    // 권한이 없어도 런처에 자체 저장한 연락처는 항상 보여 준다.
+    var items = (state.contacts || []).filter(function(c) {
       if (state.contactTab === 'fav' && !isFav(c)) return false;
       if (!q) return true;
       return String(c.name || '').toLowerCase().indexOf(q) >= 0 ||
@@ -1623,15 +2140,31 @@
     countEl.textContent = items.length + '명';
 
     if (!items.length) {
-      var msg = (state.contactTab === 'fav' && !q)
-        ? '즐겨찾기한 연락처가 없어요'
-        : (q ? '검색 결과가 없어요' : '표시할 연락처가 없어요');
-      listEl.appendChild(el('div', 'list-empty', msg));
+      if (!state.contactsPermission) {
+        countEl.textContent = '권한 필요';
+        var box = el('div', 'empty-box');
+        box.appendChild(el('strong', null, '연락처 권한이 필요해요'));
+        box.appendChild(el('p', null, '권한을 허용하면 기기 연락처를 검색하고 바로 전화를 걸 수 있어요. + 버튼으로 런처에 직접 저장할 수도 있어요.'));
+        var btn = el('button', 'perm-btn', '연락처 권한 허용');
+        btn.type = 'button';
+        btn.addEventListener('click', requestContactsPermission);
+        box.appendChild(btn);
+        var link = el('button', 'mini-link', '앱 설정 열기');
+        link.type = 'button';
+        link.addEventListener('click', openAppSettings);
+        box.appendChild(link);
+        listEl.appendChild(box);
+      } else {
+        var msg = (state.contactTab === 'fav' && !q)
+          ? '즐겨찾기한 연락처가 없어요'
+          : (q ? '검색 결과가 없어요' : '표시할 연락처가 없어요');
+        listEl.appendChild(el('div', 'list-empty', msg));
+      }
       return;
     }
 
     items.slice(0, 150).forEach(function(c) {
-      var row = el('div', 'contact-item');
+      var row = el('div', 'contact-item' + (c.custom ? ' custom' : ''));
       var fav = isFav(c);
       var initial = String(c.name || '?').trim().charAt(0) || '?';
       row.appendChild(el('div', 'c-avatar', initial));
@@ -1639,7 +2172,10 @@
       var meta = el('div', 'contact-meta');
       meta.setAttribute('role', 'button');
       meta.setAttribute('tabindex', '0');
-      meta.appendChild(el('div', 'c-name', c.name || formatKR(c.number)));
+      var nameWrap = el('div', 'c-name');
+      nameWrap.appendChild(el('span', 'c-name-text', c.name || formatKR(c.number)));
+      if (c.custom) nameWrap.appendChild(el('span', 'c-badge', '런처'));
+      meta.appendChild(nameWrap);
       var sub = formatKR(c.number || c.digits);
       if (c.type) sub += ' · ' + c.type;
       meta.appendChild(el('div', 'c-phone', sub));
@@ -1663,17 +2199,35 @@
       favBtn.setAttribute('aria-label', fav ? '즐겨찾기 해제' : '즐겨찾기 고정');
       favBtn.innerHTML = ICON_STAR;
       favBtn.addEventListener('click', function(ev) { ev.stopPropagation(); toggleFav(c); });
+      actions.appendChild(favBtn);
+      if (c.custom) {
+        var editBtn = el('button', 'edit-mini');
+        editBtn.type = 'button';
+        editBtn.setAttribute('aria-label', (c.name || formatKR(c.number)) + ' 편집');
+        editBtn.innerHTML = ICON_EDIT;
+        editBtn.addEventListener('click', function(ev) { ev.stopPropagation(); openEditContactModal(c.id); });
+        actions.appendChild(editBtn);
+      }
       var callBtn = el('button', 'call-mini');
       callBtn.type = 'button';
       callBtn.setAttribute('aria-label', '전화 걸기');
       callBtn.innerHTML = ICON_PHONE;
       callBtn.addEventListener('click', function(ev) { ev.stopPropagation(); placeCall(c.digits || c.number); });
-      actions.appendChild(favBtn);
       actions.appendChild(callBtn);
       row.appendChild(actions);
 
       listEl.appendChild(row);
     });
+
+    if (!state.contactsPermission) {
+      var inline = el('div', 'perm-inline');
+      inline.appendChild(el('span', null, '기기 연락처 권한을 허용하면 시스템 연락처도 함께 보여요'));
+      var pbtn = el('button', 'sheet-mini', '권한 허용');
+      pbtn.type = 'button';
+      pbtn.addEventListener('click', requestContactsPermission);
+      inline.appendChild(pbtn);
+      listEl.appendChild(inline);
+    }
   }
 
   // ---------- 다이얼 패드 ----------
@@ -1771,11 +2325,301 @@
     });
   }
 
+  // ---------- 상단 문구 · D-day (kanaro_banner_text / kanaro_dday) ----------
+  var BANNER_KEY = 'kanaro_banner_text';
+  var DDAY_KEY = 'kanaro_dday';
+  var DEFAULT_BANNER = 'LF 쏘나타 1.6T';
+
+  function readBannerText() {
+    try {
+      var v = localStorage.getItem(BANNER_KEY);
+      if (v == null) return DEFAULT_BANNER;
+      v = String(v).trim();
+      return v ? v.slice(0, 24) : DEFAULT_BANNER;
+    } catch (e) { return DEFAULT_BANNER; }
+  }
+
+  function writeBannerText(v) {
+    try {
+      var t = String(v == null ? '' : v).trim().slice(0, 24);
+      if (t) localStorage.setItem(BANNER_KEY, t);
+      else localStorage.removeItem(BANNER_KEY);
+    } catch (e) { /* 무시 */ }
+  }
+
+  function readDday() {
+    try {
+      var raw = localStorage.getItem(DDAY_KEY);
+      if (!raw) return { title: '', date: '' };
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return { title: '', date: '' };
+      var date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) ? String(d.date) : '';
+      return { title: String(d.title == null ? '' : d.title).trim().slice(0, 16), date: date };
+    } catch (e) { return { title: '', date: '' }; }
+  }
+
+  function writeDday(d) {
+    try {
+      var title = String((d && d.title) || '').trim().slice(0, 16);
+      var date = d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) ? String(d.date) : '';
+      if (title || date) localStorage.setItem(DDAY_KEY, JSON.stringify({ title: title, date: date }));
+      else localStorage.removeItem(DDAY_KEY);
+    } catch (e) { /* 무시 */ }
+  }
+
+  function calcDday(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    var target = new Date(y, mo - 1, da);
+    if (isNaN(target.getTime()) || target.getFullYear() !== y || target.getMonth() !== mo - 1 || target.getDate() !== da) return null;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+    if (diff === 0) return 'D-DAY';
+    return diff > 0 ? ('D-' + diff) : ('D+' + (-diff));
+  }
+
+  function prefChipState() {
+    var customBanner = (state.bannerText || DEFAULT_BANNER) !== DEFAULT_BANNER;
+    var hasD = !!(state.dday && state.dday.date && calcDday(state.dday.date));
+    var hasTitle = !!(state.dday && state.dday.title);
+    return (customBanner || hasD || hasTitle) ? '적용됨' : '기본값';
+  }
+
+  function applyBannerAndDday() {
+    var bt = $('bannerText');
+    if (bt) bt.textContent = state.bannerText || DEFAULT_BANNER;
+    var badge = $('ddayBadge');
+    if (badge) {
+      var d = state.dday || {};
+      var dd = d.date ? calcDday(d.date) : null;
+      if (dd) {
+        badge.textContent = (d.title ? d.title + ' · ' : '') + dd;
+        badge.hidden = false;
+      } else {
+        badge.textContent = '';
+        badge.hidden = true;
+      }
+    }
+    var chip = $('prefChip');
+    if (chip) chip.textContent = prefChipState();
+  }
+
+  function syncPrefInputs() {
+    var bi = $('bannerInput');
+    if (bi) bi.value = state.bannerText || DEFAULT_BANNER;
+    var dt = $('ddayTitleInput');
+    if (dt) dt.value = (state.dday && state.dday.title) || '';
+    var dd = $('ddayDateInput');
+    if (dd) dd.value = (state.dday && state.dday.date) || '';
+  }
+
+  function onBannerInput() {
+    var raw = $('bannerInput') ? String($('bannerInput').value || '') : '';
+    var t = raw.trim().slice(0, 24);
+    state.bannerText = t || DEFAULT_BANNER;
+    writeBannerText(t);
+    applyBannerAndDday();
+  }
+
+  function onDdayInput() {
+    var title = $('ddayTitleInput') ? String($('ddayTitleInput').value || '') : '';
+    var date = $('ddayDateInput') ? String($('ddayDateInput').value || '') : '';
+    state.dday = {
+      title: title.trim().slice(0, 16),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''
+    };
+    writeDday(state.dday);
+    applyBannerAndDday();
+  }
+
+  // ---------- 카나로 설정 바로가기 ----------
+  // FYT 기반 카나로 Q의 설정 앱은 com.syu.settings. 없으면 다른 후보를 차례로 시도한다.
+  var KANARO_SETTINGS_PACKAGES = ['com.syu.settings', 'com.canaro.setting', 'com.canaro.settings', 'com.android.settings'];
+  var kanaroSettingsTimer = null;
+
+  function openKanaroSettings() {
+    if (PREVIEW) { toast('카나로 설정 실행'); return; }
+    if (kanaroSettingsTimer) return;
+    var list = KANARO_SETTINGS_PACKAGES;
+    var i = 0;
+    function pageHidden() {
+      try {
+        if (document.hidden) return true;
+        if (typeof document.hasFocus === 'function' && !document.hasFocus()) return true;
+      } catch (e) { /* 무시 */ }
+      return false;
+    }
+    function attempt() {
+      if (i >= list.length) {
+        kanaroSettingsTimer = null;
+        toast('카나로 설정 앱을 찾지 못했어요');
+        return;
+      }
+      var pkg = list[i++];
+      bridgeCall('launchApp', pkg);
+      kanaroSettingsTimer = setTimeout(function() {
+        kanaroSettingsTimer = null;
+        if (pageHidden()) return; // 다른 화면이 열렸으면 성공으로 간주하고 중단
+        attempt();
+      }, 1100);
+    }
+    attempt();
+  }
+
+  // ---------- 메뉴 8칸 편집 (kanaro_menu_slots) ----------
+  var MENU_SLOTS_KEY = 'kanaro_menu_slots';
+  var MENU_SLOT_COUNT = 8;
+
+  function menuAppById(id) {
+    for (var i = 0; i < MENU_APPS.length; i++) if (MENU_APPS[i].id === id) return MENU_APPS[i];
+    return null;
+  }
+
+  function sanitizeMenuSlots(arr) {
+    if (!Array.isArray(arr) || arr.length !== MENU_SLOT_COUNT) return DEFAULT_MENU_SLOTS.slice();
+    var ok = true;
+    for (var i = 0; i < MENU_SLOT_COUNT; i++) {
+      if (!menuAppById(arr[i])) { ok = false; break; }
+    }
+    return ok ? arr.slice() : DEFAULT_MENU_SLOTS.slice();
+  }
+
+  function readMenuSlots() {
+    try {
+      var raw = localStorage.getItem(MENU_SLOTS_KEY);
+      if (!raw) return DEFAULT_MENU_SLOTS.slice();
+      return sanitizeMenuSlots(JSON.parse(raw));
+    } catch (e) { return DEFAULT_MENU_SLOTS.slice(); }
+  }
+
+  function writeMenuSlots(slots) {
+    try {
+      localStorage.setItem(MENU_SLOTS_KEY, JSON.stringify(sanitizeMenuSlots(slots)));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function launchMenuApp(app) {
+    if (!app) return;
+    if (app.pkg === 'phone') showPage('phone');
+    else if (app.pkg === 'aa') launchAA();
+    else if (app.pkg === 'kanaro_settings') openKanaroSettings();
+    else if (app.pkg === 'system_settings') openSystemSettings();
+    else launchAppPkg(app.pkg, app.name);
+  }
+
+  function menuEditOpen() {
+    var bg = $('menuEditBg');
+    return !!(bg && bg.classList.contains('open'));
+  }
+
+  function renderMenuEditor() {
+    var slotsEl = $('menuEditSlots');
+    var pickEl = $('menuEditPicker');
+    if (!slotsEl || !pickEl) return;
+    var slots = state.menuSlots && state.menuSlots.length === MENU_SLOT_COUNT ? state.menuSlots : readMenuSlots();
+    var sel = state.menuEdit ? state.menuEdit.selected : -1;
+    slotsEl.innerHTML = '';
+    slots.forEach(function(id, idx) {
+      var a = menuAppById(id) || { id: id, name: id, svg: '' };
+      var b = el('button', 'me-slot' + (idx === sel ? ' selected' : ''));
+      b.type = 'button';
+      b.setAttribute('data-slot', String(idx));
+      b.setAttribute('aria-label', (idx + 1) + '번 칸 ' + a.name);
+      b.appendChild(el('span', 'me-slot-idx', String(idx + 1)));
+      var ico = el('span', 'me-slot-ico');
+      ico.innerHTML = '<svg viewBox="0 0 24 24">' + a.svg + '</svg>';
+      b.appendChild(ico);
+      b.appendChild(el('span', 'me-slot-name', a.name));
+      b.addEventListener('click', function() {
+        state.menuEdit.selected = idx;
+        renderMenuEditor();
+      });
+      slotsEl.appendChild(b);
+    });
+    var current = sel >= 0 ? menuAppById(slots[sel]) : null;
+    var lbl = $('mePickerLabel');
+    if (lbl) lbl.textContent = sel >= 0
+      ? ((sel + 1) + '번 칸에 넣을 앱 · 지금 ' + (current ? current.name : ''))
+      : '바꿀 칸을 먼저 선택하세요';
+    pickEl.innerHTML = '';
+    MENU_APPS.forEach(function(a) {
+      var b = el('button', 'me-app' + (current && current.id === a.id ? ' current' : ''));
+      b.type = 'button';
+      b.setAttribute('data-app', a.id);
+      b.innerHTML = '<svg viewBox="0 0 24 24">' + a.svg + '</svg><span></span>';
+      b.querySelector('span').textContent = a.name;
+      b.addEventListener('click', function() {
+        if (state.menuEdit.selected < 0) { toast('바꿀 칸을 먼저 선택하세요'); return; }
+        assignMenuSlot(state.menuEdit.selected, a.id);
+      });
+      pickEl.appendChild(b);
+    });
+    var prev = $('meMovePrev');
+    var next = $('meMoveNext');
+    if (prev) prev.disabled = !(sel > 0);
+    if (next) next.disabled = !(sel >= 0 && sel < MENU_SLOT_COUNT - 1);
+  }
+
+  function openMenuEdit() {
+    state.menuSlots = readMenuSlots();
+    state.menuEdit = { open: true, selected: -1 };
+    renderMenuEditor();
+    $('menuEditBg').classList.add('open');
+  }
+
+  function closeMenuEdit() {
+    $('menuEditBg').classList.remove('open');
+    state.menuEdit = { open: false, selected: -1 };
+  }
+
+  function assignMenuSlot(idx, appId) {
+    var slots = readMenuSlots();
+    if (idx < 0 || idx >= MENU_SLOT_COUNT || !menuAppById(appId)) return false;
+    var prevIdx = slots.indexOf(appId);
+    if (prevIdx === idx) { toast('이미 이 칸에 있어요'); return false; }
+    if (prevIdx >= 0) slots[prevIdx] = slots[idx]; // 다른 칸에 있으면 자리 바꾸기
+    slots[idx] = appId;
+    writeMenuSlots(slots);
+    state.menuSlots = readMenuSlots();
+    buildMenu();
+    renderMenuEditor();
+    var a = menuAppById(appId);
+    toast((idx + 1) + '번 칸을 ' + (a ? a.name : appId) + '으로 바꿨어요');
+    return true;
+  }
+
+  function moveMenuSlot(dir) {
+    var sel = state.menuEdit ? state.menuEdit.selected : -1;
+    if (sel < 0) { toast('옮길 칸을 먼저 선택하세요'); return false; }
+    var to = sel + dir;
+    if (to < 0 || to >= MENU_SLOT_COUNT) return false;
+    var slots = readMenuSlots();
+    var tmp = slots[sel]; slots[sel] = slots[to]; slots[to] = tmp;
+    writeMenuSlots(slots);
+    state.menuSlots = readMenuSlots();
+    state.menuEdit.selected = to;
+    buildMenu();
+    renderMenuEditor();
+    return true;
+  }
+
+  function resetMenuSlots() {
+    try { localStorage.removeItem(MENU_SLOTS_KEY); } catch (e) { /* 무시 */ }
+    state.menuSlots = readMenuSlots();
+    state.menuEdit.selected = -1;
+    buildMenu();
+    renderMenuEditor();
+    toast('메뉴를 기본값으로 되돌렸어요');
+  }
+
   // ---------- 화면 자동 업데이트 (OTA) UI ----------
   function defaultOtaState() {
     return {
-      bundled: '1.2.0', bundledBuild: 3,
-      active: '1.2.0', activeBuild: 3,
+      bundled: '1.2.1', bundledBuild: 4,
+      active: '1.2.1', activeBuild: 4,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: 'https://raw.githubusercontent.com/a47888/canaro/main/ota/version.json',
@@ -1801,8 +2645,8 @@
         if (d && typeof d === 'object') {
           var prevStatus = state.ota.status;
           var busy = prevStatus === 'checking' || prevStatus === 'downloading';
-          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.0');
-          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 3;
+          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.1');
+          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 4;
           state.ota.active = String(d.active || state.ota.bundled);
           state.ota.activeBuild = Number(d.activeBuild) || 0;
           state.ota.source = d.source === 'ota' ? 'ota' : 'bundled';
@@ -1825,10 +2669,10 @@
     var o = state.ota || {};
     var chip = $('otaVersionChip');
     if (chip) {
-      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.0'));
+      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.1'));
     }
     var ver = $('sheetVer');
-    if (ver) ver.textContent = 'v' + (o.bundled || '1.2.0');
+    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.1');
 
     var st = $('otaStatus');
     if (st) {
@@ -1943,7 +2787,7 @@
       state.contactsPermission = p;
       state.callLogPermission = lp;
       if (changed) renderPermissionUi();
-      if (state.contactsPermission && !state.contactsLoaded) {
+      if (!state.contactsLoaded || !state.contactsPermission) {
         loadContacts(state.searchQuery);
       }
       if (state.contactsPermission && state.searchQuery.trim() !== '' && !state.contactsAllLoaded) {
@@ -1971,6 +2815,8 @@
   window.showPage = showPage;
   window.KanaroHandleBack = function() {
     try {
+      if (contactModalOpen()) { closeContactModal(); return true; }
+      if (menuEditOpen()) { closeMenuEdit(); return true; }
       var sheetBg = $('sheetBg');
       if (sheetBg && sheetBg.classList.contains('open')) {
         sheetBg.classList.remove('open');
@@ -1991,17 +2837,19 @@
   function buildMenu() {
     var menuGrid = $('menuGrid');
     if (!menuGrid) return;
-    MENU_APPS.forEach(function(a) {
+    state.menuSlots = readMenuSlots();
+    menuGrid.innerHTML = '';
+    state.menuSlots.forEach(function(id, idx) {
+      var a = menuAppById(id);
+      if (!a) return;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'menu-item';
+      btn.setAttribute('data-app', a.id);
+      btn.setAttribute('data-slot', String(idx));
       btn.innerHTML = '<svg viewBox="0 0 24 24">' + a.svg + '</svg><span></span>';
       btn.querySelector('span').textContent = a.name;
-      btn.addEventListener('click', function() {
-        if (a.pkg === 'phone') showPage('phone');
-        else if (a.pkg === 'aa') launchAA();
-        else launchAppPkg(a.pkg, a.name);
-      });
+      btn.addEventListener('click', function() { launchMenuApp(a); });
       menuGrid.appendChild(btn);
     });
   }
@@ -2016,6 +2864,7 @@
     $('bigAmpm').textContent = h24 >= 12 ? 'PM' : 'AM';
     var days = ['일', '월', '화', '수', '목', '금', '토'];
     $('dateText').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ')';
+    if (state.dday) applyBannerAndDday();
   }
 
   var gpsId = null;
@@ -2179,6 +3028,46 @@
     $('dimRange').addEventListener('change', function() {
       try { localStorage.setItem('kanaro_oem_dim', String(this.value)); } catch (e) { /* 무시 */ }
     });
+
+    // 설정 — 카나로 설정 / 상단 문구 · D-day / 메뉴 편집
+    $('openKanaroSettingsBtn').addEventListener('click', function() {
+      $('sheetBg').classList.remove('open');
+      updateDockActive();
+      openKanaroSettings();
+    });
+    $('bannerInput').addEventListener('input', onBannerInput);
+    $('bannerInput').addEventListener('change', function() {
+      if ($('bannerInput')) $('bannerInput').value = state.bannerText || DEFAULT_BANNER;
+      onBannerInput();
+    });
+    $('ddayTitleInput').addEventListener('input', onDdayInput);
+    $('ddayDateInput').addEventListener('input', onDdayInput);
+    $('ddayDateInput').addEventListener('change', onDdayInput);
+    $('openMenuEditBtn').addEventListener('click', function() {
+      $('sheetBg').classList.remove('open');
+      updateDockActive();
+      openMenuEdit();
+    });
+    $('menuEditBtn').addEventListener('click', openMenuEdit);
+    $('meMovePrev').addEventListener('click', function() { moveMenuSlot(-1); });
+    $('meMoveNext').addEventListener('click', function() { moveMenuSlot(1); });
+    $('meResetBtn').addEventListener('click', resetMenuSlots);
+    $('meDoneBtn').addEventListener('click', closeMenuEdit);
+    $('menuEditBg').addEventListener('click', function(e) {
+      if (e.target === $('menuEditBg')) closeMenuEdit();
+    });
+
+    // 연락처 추가·편집 모달
+    $('cmSaveBtn').addEventListener('click', submitContactModal);
+    $('cmDeleteBtn').addEventListener('click', onDeleteContactClick);
+    $('cmCancelBtn').addEventListener('click', closeContactModal);
+    $('cmOpenAppBtn').addEventListener('click', openContactInContactsApp);
+    $('cmFavToggle').addEventListener('click', toggleContactModalFav);
+    $('cmPhone').addEventListener('input', onContactPhoneInput);
+    $('cmName').addEventListener('input', onContactModalInput);
+    $('contactModalBg').addEventListener('click', function(e) {
+      if (e.target === $('contactModalBg')) closeContactModal();
+    });
   }
 
   // ---------- 초기화 ----------
@@ -2204,6 +3093,13 @@
     bindSpeed();
     bindDial();
 
+    // v1.2.1: 자체 저장 연락처 · 상단 문구/D-day · 메뉴 슬롯 복원
+    reloadCustomContacts();
+    state.bannerText = readBannerText();
+    state.dday = readDday();
+    syncPrefInputs();
+    applyBannerAndDday();
+
     try { setTheme(localStorage.getItem('kanaro_oem_theme') || 'blue'); } catch (e) { setTheme('blue'); }
     try { setDim(localStorage.getItem('kanaro_oem_dim') || 0); } catch (e) { setDim(0); }
 
@@ -2219,7 +3115,7 @@
       pullMediaState();
       pullVolumeState();
       refreshOtaInfo();
-      if (state.contactsPermission) loadContacts('');
+      loadContacts('');
       if (state.callLogPermission) loadCallLogs();
     }
 
@@ -2269,7 +3165,36 @@
         placeCall: placeCall,
         requestUiUpdateCheck: requestUiUpdateCheck,
         requestUiReset: requestUiReset,
-        openSettingsSheet: openSettingsSheet
+        openSettingsSheet: openSettingsSheet,
+        // v1.2.1
+        openContactModal: openContactModal,
+        closeContactModal: closeContactModal,
+        submitContactModal: submitContactModal,
+        openEditContactModal: openEditContactModal,
+        toggleContactModalFav: toggleContactModalFav,
+        onDeleteContactClick: onDeleteContactClick,
+        deleteCustomContactById: deleteCustomContactById,
+        openContactInContactsApp: openContactInContactsApp,
+        readCustomContacts: readCustomContacts,
+        writeCustomContacts: writeCustomContacts,
+        reloadCustomContacts: reloadCustomContacts,
+        mergeCustomContacts: mergeCustomContacts,
+        contactModalOpen: contactModalOpen,
+        applyBannerAndDday: applyBannerAndDday,
+        calcDday: calcDday,
+        syncPrefInputs: syncPrefInputs,
+        readMenuSlots: readMenuSlots,
+        writeMenuSlots: writeMenuSlots,
+        buildMenu: buildMenu,
+        openMenuEdit: openMenuEdit,
+        closeMenuEdit: closeMenuEdit,
+        assignMenuSlot: assignMenuSlot,
+        moveMenuSlot: moveMenuSlot,
+        resetMenuSlots: resetMenuSlots,
+        menuEditOpen: menuEditOpen,
+        openKanaroSettings: openKanaroSettings,
+        MENU_APPS: MENU_APPS,
+        DEFAULT_MENU_SLOTS: DEFAULT_MENU_SLOTS
       };
     }
   }
