@@ -1,0 +1,2281 @@
+<!doctype html>
+<html lang="ko" data-wide data-theme="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>카나로 Q 런처</title>
+<style>
+  :root {
+    --bg: #0b0e13;
+    --bg-2: #0e1218;
+    --panel: #131821;
+    --panel-2: #171d27;
+    --panel-press: #1d2431;
+    --line: rgba(255,255,255,0.075);
+    --line-2: rgba(255,255,255,0.11);
+    --hairline: rgba(255,255,255,0.06);
+    --hi: rgba(255,255,255,0.045);
+    --text: #e8edf5;
+    --text-2: #a7b1c0;
+    --muted: #8b95a5;
+    --dim-text: #5f6a7a;
+    --accent: #66b2ff;
+    --accent-2: #8cc8ff;
+    --accent-soft: rgba(102,178,255,0.14);
+    --accent-line: rgba(102,178,255,0.36);
+    --accent-glow: rgba(102,178,255,0.22);
+    --ok: #58c7a3;
+    --warn: #d9a36c;
+    --miss: #e07070;
+    --call: #2fa36b;
+    --dim: 0;
+  }
+  [data-theme="white"] { --accent: #e8edf5; --accent-2: #ffffff; --accent-soft: rgba(232,237,245,0.12); --accent-line: rgba(232,237,245,0.32); --accent-glow: rgba(232,237,245,0.20); }
+  [data-theme="cyan"]  { --accent: #7cc8e0; --accent-2: #a6dcef; --accent-soft: rgba(124,200,224,0.14); --accent-line: rgba(124,200,224,0.34); --accent-glow: rgba(124,200,224,0.20); }
+  [data-theme="amber"] { --accent: #d9a87c; --accent-2: #ecc7a2; --accent-soft: rgba(217,168,124,0.14); --accent-line: rgba(217,168,124,0.34); --accent-glow: rgba(217,168,124,0.20); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg);
+    background-image: linear-gradient(180deg, #0d1117 0%, var(--bg) 36%);
+    color: var(--text);
+    font-family: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Noto Sans KR", Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button { font-family: inherit; }
+  .dim-layer { position: fixed; inset: 0; background: #000; opacity: var(--dim); pointer-events: none; z-index: 95; transition: opacity .12s ease; }
+
+  .oem {
+    min-height: 100vh; display: flex; flex-direction: column;
+    max-width: 1400px; margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+  }
+  /* 가로 내비 화면(1280×720 등): 한 화면에 꽉 차게 고정 (내부 리스트만 스크롤) */
+  @media (min-width: 780px) and (min-height: 540px) {
+    html, body { height: 100%; overflow: hidden; }
+    .oem { height: 100vh; min-height: 0; }
+  }
+
+  /* ── Top status bar (slim ccNC) ───────────────────────────── */
+  .status-bar {
+    height: 42px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.055);
+    background: rgba(11,14,19,0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    font-size: 12px; color: var(--text-2);
+  }
+  .status-left, .status-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .status-time { font-family: "Barlow Condensed", "Segoe UI", "Malgun Gothic", sans-serif; font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+  .status-sep { width: 1px; height: 11px; background: var(--line-2); }
+  .status-car { display: inline-flex; align-items: center; color: var(--text-2); font-weight: 500; letter-spacing: 0.005em; white-space: nowrap; }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: 7px; }
+  .status-mode { max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); letter-spacing: 0.005em; }
+  .status-icons { display: inline-flex; align-items: center; gap: 8px; }
+  .status-svg { width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ── Viewport ─────────────────────────────────────────────── */
+  .viewport { flex: 1; display: flex; flex-direction: column; padding: 12px 16px 10px; gap: 10px; min-height: 0; }
+  .page { display: none; flex: 1; flex-direction: column; gap: 12px; min-height: 0; }
+  .page.active { display: flex; }
+
+  /* ── Home 3-panel (wide map first) ────────────────────────── */
+  .home-grid { flex: 1; display: grid; grid-template-columns: 1fr; gap: 12px; min-height: 0; }
+  @media (min-width: 820px) { .home-grid { grid-template-columns: 1.70fr 1fr 0.84fr; } }
+  .oem-card {
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--line); border-radius: 20px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: inset 0 1px 0 var(--hi), 0 12px 30px rgba(0,0,0,0.26);
+  }
+
+  /* Map card */
+  .map-card { min-height: 220px; cursor: pointer; background: #0c1117; }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-route-halo { stroke: var(--accent); stroke-width: 14; fill: none; opacity: 0.15; stroke-linecap: round; }
+  .map-route { stroke: var(--accent); stroke-width: 4.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .map-pin-ring { stroke: var(--accent); fill: #0b0e13; stroke-width: 2; }
+  .map-dest { fill: var(--accent-2); }
+  .map-dest-ring { stroke: var(--accent-2); fill: none; stroke-width: 1.5; opacity: 0.45; }
+  .map-start-ring { stroke: var(--accent); fill: none; stroke-width: 1.5; opacity: 0.55; }
+  .map-start-dot { fill: #e8edf5; }
+  .map-overlay {
+    position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 18px;
+    background: linear-gradient(180deg, rgba(11,14,19,0.66) 0%, rgba(11,14,19,0.12) 30%, rgba(11,14,19,0.0) 52%, rgba(11,14,19,0.84) 100%);
+  }
+  .card-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); min-height: 22px; font-weight: 500; letter-spacing: 0.01em; }
+  .card-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #c9d2de;
+    padding: 4px 9px; border-radius: 8px; background: rgba(11,14,19,0.72); border: 1px solid rgba(255,255,255,0.10);
+    letter-spacing: 0.01em;
+  }
+  .map-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .map-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+  .map-sub { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+  .map-cta {
+    min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--accent); color: #07111c;
+    border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    letter-spacing: -0.005em; transition: transform .08s ease, filter .12s ease;
+  }
+  .map-cta:active { transform: scale(0.97); filter: brightness(0.92); }
+
+  /* Media card */
+  .media-card { padding: 16px; justify-content: space-between; gap: 10px; min-height: 220px; }
+  .media-head-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .media-src { font-size: 11px; color: var(--muted); max-width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-badge {
+    position: relative;
+    font-family: inherit;
+    font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background .14s ease, transform .08s ease;
+  }
+  .media-badge::after { content: ""; position: absolute; inset: -10px; }
+  .media-badge.ghost { border-color: var(--line-2); background: rgba(255,255,255,0.035); color: var(--text-2); }
+  .media-badge:active { background: var(--panel-press); transform: scale(0.96); }
+  .disc-row { display: flex; align-items: center; gap: 12px; }
+  .album-art {
+    width: 54px; height: 54px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(155deg, #1b2432 0%, #121821 100%);
+    border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center;
+    transition: border-color .3s ease, box-shadow .3s ease;
+  }
+  .album-art.playing { border-color: var(--accent-line); box-shadow: inset 0 1px 0 var(--hi); }
+  .album-art svg { width: 23px; height: 23px; stroke: var(--accent-2); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .track-name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog-track { height: 3px; background: rgba(255,255,255,0.10); border-radius: 999px; overflow: hidden; margin-top: 10px; position: relative; }
+  .prog-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .3s linear; }
+  .prog-track.indeterminate .prog-fill { width: 34%; transition: none; animation: progSlide 1.7s ease-in-out infinite; }
+  @keyframes progSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+  .media-btns { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 2px 0; }
+  .m-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: none;
+    background: transparent; color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .14s ease, transform .08s ease, color .14s ease;
+  }
+  .m-btn.primary { width: 54px; height: 54px; background: rgba(255,255,255,0.075); color: var(--text); border: 1px solid var(--line-2); }
+  .m-btn:active { background: rgba(255,255,255,0.15); transform: scale(0.93); color: var(--text); }
+  .m-btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .slider-row { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
+  .slider-row input[type="range"] { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); }
+  .slider-val { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 600; font-size: 12px; }
+  .vol-btn {
+    width: 44px; height: 44px; margin: -10px 0; border-radius: 50%; border: none; background: transparent;
+    color: var(--text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: background .14s ease, color .14s ease, transform .08s ease;
+  }
+  .vol-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .vol-btn.muted { color: var(--dim-text); }
+  .vol-btn:active { background: rgba(255,255,255,0.08); transform: scale(0.94); }
+
+  /* custom range (ccNC thin track) */
+  input[type="range"].kn-range {
+    -webkit-appearance: none; appearance: none; background: transparent; height: 26px; cursor: pointer;
+  }
+  input[type="range"].kn-range::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 0%), rgba(255,255,255,0.13) var(--fill, 0%));
+  }
+  input[type="range"].kn-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; margin-top: -5px;
+    background: var(--accent-2); border: 2px solid #0b0e13; box-shadow: 0 0 0 1px var(--accent-line);
+  }
+  input[type="range"].kn-range::-moz-range-track { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.13); }
+  input[type="range"].kn-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--accent); }
+  input[type="range"].kn-range::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--accent-2); border: 2px solid #0b0e13; }
+
+  /* Info card */
+  .info-card { padding: 16px; justify-content: space-between; gap: 10px; min-height: 220px; }
+  .info-brand { color: var(--muted); font-size: 11px; }
+  .big-clock { font-family: "Barlow Condensed", "Segoe UI", "Malgun Gothic", sans-serif; font-size: clamp(46px, 5vw, 60px); font-weight: 500; line-height: 0.95; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .big-ampm { font-size: 13px; font-weight: 700; color: var(--accent); margin-left: 5px; letter-spacing: 0.04em; }
+  .date-text { font-size: 13px; color: var(--text-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .speed-strip {
+    padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.028); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer; min-height: 58px; color: var(--text);
+    font-family: inherit; text-align: left; transition: border-color .15s ease, background .15s ease, transform .08s ease;
+  }
+  .speed-strip:active { transform: scale(0.985); background: rgba(255,255,255,0.05); }
+  .speed-strip.on { border-color: var(--accent-line); }
+  .spd-val { font-family: "Barlow Condensed", "Segoe UI", "Malgun Gothic", sans-serif; font-size: 32px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .spd-unit { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
+  .spd-meta { font-size: 11.5px; color: var(--muted); text-align: right; line-height: 1.4; }
+
+  /* ── Phone page — ccNC Bluetooth phone ────────────────────── */
+  .phone-grid { flex: 1; display: grid; grid-template-columns: 1fr; gap: 14px; min-height: 0; }
+  @media (min-width: 780px) { .phone-grid { grid-template-columns: 1fr 0.80fr; grid-template-rows: minmax(0, 1fr); align-items: stretch; } }
+
+  .contacts-panel, .dial-panel {
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 var(--hi), 0 12px 30px rgba(0,0,0,0.24);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .contacts-panel { padding: 16px 18px 10px; gap: 11px; overflow: hidden; }
+  .dial-panel { padding: 16px 22px 18px; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .seg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .seg-tabs {
+    display: inline-flex; padding: 2px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+  }
+  .seg-tab {
+    position: relative;
+    min-height: 40px; padding: 0 15px; border-radius: 10px; border: none;
+    background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; letter-spacing: -0.005em; white-space: nowrap;
+    transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .seg-tab::after { content: ""; position: absolute; inset: -4px -2px; }
+  .seg-tab.active {
+    background: var(--accent-soft); color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+  }
+  .seg-tab:active { color: var(--text); }
+  .seg-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .contacts-count { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .add-btn {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid var(--line-2); background: rgba(255,255,255,0.03);
+    color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .14s ease, color .14s ease, transform .08s ease, border-color .14s ease;
+  }
+  .add-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .add-btn:active { background: var(--panel-press); color: var(--accent-2); border-color: var(--accent-line); transform: scale(0.94); }
+
+  .search-wrap { position: relative; }
+  .search-wrap svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; pointer-events: none;
+  }
+  .search-input {
+    width: 100%; min-height: 44px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.035);
+    color: var(--text); padding: 0 14px 0 37px; font-size: 13px; outline: none;
+    font-family: inherit; transition: border-color .15s ease, background .15s ease;
+  }
+  .search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search-input:focus { border-color: var(--accent-line); background: rgba(255,255,255,0.055); }
+  .search-input::placeholder { color: var(--dim-text); }
+
+  .contact-list { display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .contact-list::-webkit-scrollbar, .sheet::-webkit-scrollbar { width: 6px; }
+  .contact-list::-webkit-scrollbar-track, .sheet::-webkit-scrollbar-track { background: transparent; }
+  .contact-list::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+  .contact-list { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent; }
+  @media (min-width: 780px) { .contact-list { flex: 1; min-height: 0; } }
+  @media (max-width: 779px) { .contact-list { max-height: 330px; } }
+  .contact-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 4px 4px; border-bottom: 1px solid var(--hairline);
+    background: transparent; border-radius: 0;
+  }
+  .contact-item:last-child { border-bottom: none; }
+  .c-avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: #1a212d; border: 1px solid var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14.5px; font-weight: 600; color: var(--text);
+  }
+  .contact-meta { min-width: 0; flex: 1; cursor: pointer; padding: 4px 0; outline: none; }
+  .contact-meta:focus-visible { box-shadow: 0 0 0 2px var(--accent-line); border-radius: 6px; }
+  .c-name { font-size: 14.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-phone { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-actions { display: flex; align-items: center; gap: 2px; }
+  .fav-btn, .call-mini, .call-save {
+    width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: transparent; color: var(--muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: background .15s ease, color .15s ease, transform .08s ease, border-color .15s ease;
+  }
+  .fav-btn svg, .call-mini svg, .call-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .fav-btn.active { color: var(--accent); }
+  .fav-btn.active svg { fill: var(--accent); }
+  .call-mini { color: var(--text-2); }
+  .call-mini:active, .fav-btn:active { background: rgba(255,255,255,0.08); transform: scale(0.92); }
+  .call-mini:hover { color: var(--accent-2); background: var(--accent-soft); }
+
+  /* Recent calls */
+  .call-item { cursor: pointer; }
+  .call-item:active { background: rgba(255,255,255,0.035); border-radius: 10px; }
+  .call-dir {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.035); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; color: var(--text-2);
+  }
+  .call-dir svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+  .call-dir.missed, .call-dir.rejected, .call-dir.blocked {
+    color: var(--miss); background: rgba(224,112,112,0.10); border-color: rgba(224,112,112,0.24);
+  }
+  .call-dir.voicemail { color: var(--accent-2); background: var(--accent-soft); border-color: var(--accent-line); }
+  .call-time { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.15; }
+  .ct-rel { font-size: 10.5px; color: var(--muted); }
+  .ct-time { font-size: 12.5px; color: var(--text-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .call-save {
+    width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--accent-2);
+  }
+  .call-save:active { transform: scale(0.93); background: var(--panel-press); }
+
+  .list-empty { color: var(--muted); font-size: 13px; padding: 26px 6px; text-align: center; }
+  .empty-box { margin: auto; padding: 22px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--text-2); font-size: 12.5px; line-height: 1.6; }
+  .empty-box strong { color: var(--text); font-size: 14.5px; font-weight: 600; }
+  .empty-box p { margin: 0; max-width: 300px; }
+  .perm-btn {
+    min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: background .14s ease, transform .08s ease;
+  }
+  .perm-btn:active { background: var(--panel-press); transform: scale(0.97); }
+  .mini-link { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+
+  /* Dial panel */
+  .dial-display-row {
+    width: 100%; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+    min-height: 50px; padding: 2px 0 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dial-display {
+    font-family: "Barlow Condensed", "Segoe UI", "Malgun Gothic", sans-serif;
+    font-size: clamp(28px, 3.3vw, 36px); font-weight: 500; letter-spacing: 0.055em;
+    color: var(--text); text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .dial-display.empty { font-size: 14.5px; letter-spacing: -0.01em; color: var(--dim-text); font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif; }
+  .dial-save, .dial-back {
+    width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: transparent; color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .14s ease, color .14s ease, transform .08s ease, opacity .15s ease;
+  }
+  .dial-save { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-2); }
+  .dial-save.dim { border-color: var(--line); background: transparent; color: var(--dim-text); }
+  .dial-save svg, .dial-back svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dial-save:active, .dial-back:active { background: rgba(255,255,255,0.08); transform: scale(0.93); }
+
+  .keypad {
+    display: grid; grid-template-columns: repeat(3, 64px); gap: 8px 22px;
+    justify-content: center; align-content: center;
+  }
+  .key-btn {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.065);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    transition: background .12s ease, transform .08s ease, border-color .12s ease;
+    font-family: inherit;
+  }
+  .key-btn:active { background: rgba(255,255,255,0.14); border-color: var(--line-2); transform: scale(0.93); }
+  .key-num { font-family: "Barlow Condensed", "Segoe UI", "Malgun Gothic", sans-serif; font-size: 27px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+  .key-sub { font-size: 8.5px; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; height: 10px; }
+
+  .dial-cta-row { display: flex; align-items: center; justify-content: center; width: 100%; }
+  .btn-call {
+    width: 60px; height: 60px; border-radius: 50%; border: none;
+    background: var(--call); color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(47,163,107,0.28);
+    transition: transform .09s ease, filter .12s ease;
+  }
+  .btn-call svg { width: 24px; height: 24px; }
+  .btn-call:active { transform: scale(0.92); filter: brightness(0.9); }
+
+  /* ── Menu grid ────────────────────────────────────────────── */
+  .menu-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 12px; align-content: stretch; }
+  @media (min-width: 560px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 900px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+  .menu-item {
+    min-height: 118px; border-radius: 18px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    box-shadow: inset 0 1px 0 var(--hi);
+    color: var(--text); padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: pointer;
+    font-family: inherit;
+    transition: background .15s ease, transform .09s ease, border-color .15s ease;
+  }
+  .menu-item:active { transform: scale(0.96); border-color: var(--accent-line); background: var(--panel-press); }
+  .menu-item svg { width: 30px; height: 30px; stroke: var(--text); fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+  .menu-item span { font-size: 14px; font-weight: 500; color: var(--text-2); letter-spacing: -0.01em; }
+
+  /* ── Bottom dock (slim ccNC) ──────────────────────────────── */
+  .dock {
+    flex-shrink: 0; display: grid; grid-template-columns: repeat(6, 1fr);
+    border-top: 1px solid rgba(255,255,255,0.06); background: rgba(11,14,19,0.94);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    padding: 0 8px;
+  }
+  .dock-btn {
+    min-height: 56px; border: none; background: transparent; color: #7e8898; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10.5px; font-weight: 500; position: relative; padding: 6px 2px; font-family: inherit;
+    letter-spacing: 0.005em;
+    transition: color .16s ease, background .14s ease;
+  }
+  .dock-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .1s ease; }
+  .dock-btn::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 26px; height: 2px;
+    background: var(--accent); border-radius: 0 0 2px 2px;
+    transform: translateX(-50%) scaleX(0.3); opacity: 0;
+    transition: transform .22s ease, opacity .22s ease;
+  }
+  .dock-btn.active { color: var(--text); }
+  .dock-btn.active::before { transform: translateX(-50%) scaleX(1); opacity: 1; }
+  .dock-btn:active { background: rgba(255,255,255,0.04); }
+  .dock-btn:active svg { transform: scale(0.93); }
+
+  /* ── Settings sheet ───────────────────────────────────────── */
+  .sheet-bg { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(4,6,10,0.64); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; }
+  .sheet-bg.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 500px; max-height: calc(100vh - 24px); overflow-y: auto;
+    border-radius: 22px; background: var(--panel); border: 1px solid var(--line-2);
+    padding: 18px 20px 18px; display: flex; flex-direction: column; gap: 11px;
+    box-shadow: inset 0 1px 0 var(--hi), 0 26px 60px rgba(0,0,0,0.55);
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sheet h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+  .sheet-ver { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-variant-numeric: tabular-nums; }
+  .theme-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .theme-label { font-size: 12.5px; color: var(--text-2); }
+  .swatches { display: flex; gap: 10px; }
+  .swatch { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .1s ease, border-color .15s ease; }
+  .swatch::after { content: ""; position: absolute; inset: -8px; }
+  .swatch:active { transform: scale(0.92); }
+  .swatch.active { border-color: #e8edf5; box-shadow: 0 0 0 2px rgba(232,237,245,0.14); }
+  .sheet-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgba(255,255,255,0.015); }
+  .sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--hairline); }
+  .sheet-row:last-child { border-bottom: none; }
+  .sheet-row-main { min-width: 0; }
+  .sheet-row-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.005em; }
+  .sheet-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .sheet-row-sub.on { color: var(--ok); }
+  .sheet-row-sub.off { color: var(--warn); }
+  .sheet-mini {
+    min-height: 44px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0; font-family: inherit;
+    transition: background .14s ease, transform .08s ease;
+  }
+  .sheet-mini:active { background: var(--panel-press); transform: scale(0.97); }
+
+  /* OTA card */
+  .ota-card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px 12px;
+    background: rgba(255,255,255,0.018);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ota-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ota-title { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.005em; }
+  .ota-title svg { width: 15px; height: 15px; stroke: var(--accent-2); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ota-chip {
+    font-size: 11px; color: var(--accent-2); border: 1px solid var(--accent-line); background: var(--accent-soft);
+    border-radius: 8px; padding: 3px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600;
+  }
+  .ota-status { font-size: 11.5px; color: var(--muted); line-height: 1.45; min-height: 16px; }
+  .ota-status.ok { color: var(--ok); }
+  .ota-status.err { color: var(--miss); }
+  .ota-status.busy { color: var(--accent-2); }
+  .ota-actions { display: flex; gap: 8px; }
+  .ota-btn {
+    flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.03); color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background .14s ease, transform .08s ease, border-color .14s ease, color .14s ease;
+  }
+  .ota-btn.primary { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); font-weight: 700; }
+  .ota-btn:active { transform: scale(0.97); background: var(--panel-press); }
+  .ota-btn:disabled { opacity: 0.55; cursor: default; }
+
+  .sheet-p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .sheet-actions { display: flex; gap: 8px; }
+  .sheet-btn {
+    flex: 1.55; min-height: 46px; border-radius: 12px; border: 1px solid var(--line-2);
+    background: rgba(255,255,255,0.035); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background .14s ease, transform .08s ease;
+  }
+  .sheet-btn:active { background: var(--panel-press); transform: scale(0.98); }
+  .sheet-close {
+    flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    transition: background .14s ease, transform .08s ease;
+  }
+  .sheet-close:active { background: var(--panel-press); transform: scale(0.98); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px); opacity: 0; pointer-events: none;
+    background: rgba(23,29,39,0.97); border: 1px solid var(--line-2);
+    color: var(--text); padding: 10px 16px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+    transition: opacity .18s ease, transform .18s ease; z-index: 90; max-width: calc(100% - 32px); text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Compact heights: small phone landscape / preview windows */
+  @media (max-height: 520px) {
+    .status-bar { height: 36px; padding: 0 14px; }
+    .status-time { font-size: 14px; }
+    .viewport { padding: 8px 12px 8px; }
+    .dock-btn { min-height: 50px; font-size: 10px; gap: 2px; }
+    .dock-btn svg { width: 17px; height: 17px; }
+    .oem-card { border-radius: 16px; }
+    .map-card, .media-card, .info-card { min-height: 170px; }
+    .media-card, .info-card { padding: 12px; gap: 8px; }
+    .big-clock { font-size: 40px; }
+    .menu-item { min-height: 88px; border-radius: 14px; gap: 8px; }
+    .menu-item svg { width: 24px; height: 24px; }
+    .menu-item span { font-size: 12.5px; }
+    .contacts-panel, .dial-panel { padding: 12px; border-radius: 16px; gap: 8px; }
+    .keypad { grid-template-columns: repeat(3, 54px); gap: 6px 16px; }
+    .key-btn { width: 54px; height: 54px; }
+    .key-num { font-size: 22px; }
+    .btn-call { width: 52px; height: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="dim-layer" id="dimLayer"></div>
+
+<div class="oem">
+  <!-- Top status bar -->
+  <header class="status-bar">
+    <div class="status-left">
+      <span class="status-time" id="topTime">--:--</span>
+      <span class="status-sep"></span>
+      <span class="status-car"><span class="status-dot"></span>LF 쏘나타 1.6T</span>
+    </div>
+    <div class="status-right">
+      <span class="status-mode" id="topMode">오토 대기</span>
+      <span class="status-icons">
+        <svg class="status-svg" viewBox="0 0 24 24"><path d="M4 20V16M9 20V12M14 20V8M19 20V4"/></svg>
+        <svg class="status-svg" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        <svg class="status-svg" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
+      </span>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <!-- Home: 3-panel ccNC layout -->
+    <section class="page active" id="pageHome">
+      <div class="home-grid">
+        <!-- Map / navigation -->
+        <div class="oem-card map-card" id="mapCard">
+          <svg class="map-svg" viewBox="0 0 620 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="620" height="400" fill="#0c1218"/>
+            <g fill="#0f151d" stroke="#131b25" stroke-width="1">
+              <rect x="24" y="24" width="120" height="86" rx="10"/>
+              <rect x="160" y="24" width="150" height="86" rx="10"/>
+              <rect x="326" y="24" width="118" height="86" rx="10"/>
+              <rect x="460" y="24" width="140" height="86" rx="10"/>
+              <rect x="24" y="126" width="120" height="110" rx="10"/>
+              <rect x="160" y="126" width="150" height="110" rx="10"/>
+              <rect x="326" y="126" width="118" height="110" rx="10"/>
+              <rect x="460" y="126" width="140" height="110" rx="10"/>
+              <rect x="24" y="252" width="120" height="110" rx="10"/>
+              <rect x="160" y="252" width="150" height="110" rx="10"/>
+              <rect x="326" y="252" width="118" height="110" rx="10"/>
+              <rect x="460" y="252" width="140" height="110" rx="10"/>
+            </g>
+            <g stroke="#1a2330" stroke-width="3" fill="none">
+              <path d="M144 0V400"/><path d="M310 0V400"/><path d="M444 0V400"/>
+              <path d="M0 110H620"/><path d="M0 236H620"/><path d="M0 362H620"/>
+            </g>
+            <g stroke="#222e3e" stroke-width="9" fill="none" stroke-linecap="round">
+              <path d="M0 110H620"/><path d="M0 236H620"/><path d="M310 0V400"/>
+            </g>
+            <g stroke="#2a3849" stroke-width="1" fill="none" opacity="0.75">
+              <path d="M0 110H620"/><path d="M0 236H620"/><path d="M310 0V400"/>
+            </g>
+            <g fill="#0d151c" stroke="#131d26" stroke-width="1">
+              <rect x="352" y="262" width="124" height="86" rx="16"/>
+            </g>
+            <circle cx="150" cy="336" r="7" class="map-start-ring"/>
+            <circle cx="150" cy="336" r="3" class="map-start-dot"/>
+            <g>
+              <path class="map-route-halo" d="M150 336C178 328 190 316 214 306C246 278 262 262 292 236C322 210 344 176 376 148C404 124 440 98 470 80"/>
+              <path class="map-route" d="M150 336C178 328 190 316 214 306C246 278 262 262 292 236C322 210 344 176 376 148C404 124 440 98 470 80"/>
+            </g>
+            <circle cx="476" cy="76" r="12" class="map-dest-ring"/>
+            <circle cx="476" cy="76" r="5.5" class="map-dest"/>
+            <circle cx="292" cy="236" r="15" class="map-pin-ring"/>
+            <g transform="translate(292 236) rotate(41)">
+              <polygon points="0,-8 6,7 0,4 -6,7" fill="#e8edf5"/>
+            </g>
+          </svg>
+          <div class="map-overlay">
+            <div class="card-label-row">
+              <span class="card-tag">내비게이션</span>
+              <span class="card-tag">안드로이드 오토</span>
+            </div>
+            <div class="map-bottom">
+              <div>
+                <div class="map-title">서울 · 출발 준비 완료</div>
+                <div class="map-sub">눌러서 안드로이드 오토 / 티맵 실행</div>
+              </div>
+              <button class="map-cta" id="aaBtn" type="button">오토 실행</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live media + volume -->
+        <div class="oem-card media-card">
+          <div class="card-label-row">
+            <span>실시간 미디어</span>
+            <div class="media-head-actions">
+              <span class="media-src" id="homeMediaSrc">연결 확인 중</span>
+              <button class="media-badge" id="permBtn" type="button">연동 권한 켜기</button>
+              <button class="media-badge ghost" id="autoBackBtn" type="button">오토 복귀</button>
+            </div>
+          </div>
+          <div>
+            <div class="disc-row">
+              <div class="album-art" id="albumArt">
+                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div class="track-name" id="trackTitle">재생 대기 중</div>
+                <div class="track-sub" id="trackSub">오토·블루투스 연결 대기</div>
+              </div>
+            </div>
+            <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+          </div>
+          <div class="media-btns">
+            <button class="m-btn" id="prevBtn" type="button" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+            <button class="m-btn primary" id="playBtn" type="button" aria-label="재생"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="m-btn" id="nextBtn" type="button" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+          </div>
+          <div class="slider-row">
+            <button class="vol-btn" id="volMute" type="button" aria-label="음소거"></button>
+            <input class="kn-range" type="range" id="volRange" min="0" max="100" value="65" aria-label="미디어 볼륨">
+            <span class="slider-val" id="volVal">65%</span>
+          </div>
+        </div>
+
+        <!-- Clock / GPS / dimmer -->
+        <div class="oem-card info-card">
+          <div class="card-label-row">
+            <span>시계 · 주행</span>
+            <span class="info-brand">카나로 Q</span>
+          </div>
+          <div>
+            <div><span class="big-clock" id="bigClock">--:--</span><span class="big-ampm" id="bigAmpm">AM</span></div>
+            <div class="date-text" id="dateText">불러오는 중...</div>
+          </div>
+          <button class="speed-strip" id="speedBtn" type="button">
+            <div><span class="spd-val" id="spdVal">0</span><span class="spd-unit">km/h</span></div>
+            <div class="spd-meta" id="spdMeta">GPS 대기<br>눌러서 측정</div>
+          </button>
+          <div class="slider-row">
+            <span>야간 밝기</span>
+            <input class="kn-range" type="range" id="dimRange" min="0" max="60" value="0" aria-label="야간 밝기">
+            <span class="slider-val" id="dimPct">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phone: contacts / favorites / recent calls + circular dialpad -->
+    <section class="page" id="pagePhone">
+      <div class="phone-grid">
+        <div class="contacts-panel">
+          <div class="seg-head">
+            <div class="seg-tabs" role="tablist" aria-label="전화 목록 구분">
+              <button class="seg-tab active" data-tab="all" type="button">전체</button>
+              <button class="seg-tab" data-tab="fav" type="button">즐겨찾기</button>
+              <button class="seg-tab" data-tab="recent" type="button">최근 통화</button>
+            </div>
+            <div class="seg-right">
+              <span class="contacts-count" id="contactsCount">연락처</span>
+              <button class="add-btn" id="contactsAdd" type="button" aria-label="연락처 추가">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input class="search-input" id="contactSearch" type="search" placeholder="이름 또는 번호 검색" autocomplete="off">
+          </div>
+          <div class="contact-list" id="contactList"></div>
+        </div>
+
+        <div class="dial-panel">
+          <div class="dial-display-row">
+            <button class="dial-save dim" id="dialSave" type="button" aria-label="입력한 번호를 연락처에 저장">
+              <svg viewBox="0 0 24 24"><path d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>
+            </button>
+            <div class="dial-display empty" id="dialDisplay">전화번호 입력</div>
+            <button class="dial-back" id="dialBack" type="button" aria-label="지우기 (길게 누르면 전체 삭제)">
+              <svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
+            </button>
+          </div>
+          <div class="keypad" id="keypad"></div>
+          <div class="dial-cta-row">
+            <button class="btn-call" id="dialCall" type="button" aria-label="전화 걸기">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.07 21 3 13.93 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All apps menu -->
+    <section class="page" id="pageMenu">
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+  </main>
+
+  <!-- Bottom dock -->
+  <nav class="dock" aria-label="하단 메뉴">
+    <button class="dock-btn active" data-dock="home" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>홈</span>
+    </button>
+    <button class="dock-btn" data-dock="phone" type="button">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>전화</span>
+    </button>
+    <button class="dock-btn" data-dock="aa" type="button">
+      <svg viewBox="0 0 24 24"><polygon points="12 3 21 19 12 15 3 19 12 3"/></svg>
+      <span>오토</span>
+    </button>
+    <button class="dock-btn" data-dock="navi" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg>
+      <span>내비</span>
+    </button>
+    <button class="dock-btn" data-dock="menu" type="button">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+      <span>메뉴</span>
+    </button>
+    <button class="dock-btn" data-dock="settings" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.16.07.33.1.51.1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>설정</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
+    <div class="sheet-head">
+      <h2>런처 설정</h2>
+      <span class="sheet-ver" id="sheetVer">v1.2.0</span>
+    </div>
+    <div class="theme-row">
+      <span class="theme-label">포인트 컬러</span>
+      <div class="swatches">
+        <button class="swatch active" data-color="blue" style="background:#66b2ff" aria-label="아이스 블루" type="button"></button>
+        <button class="swatch" data-color="white" style="background:#e8edf5" aria-label="실버 화이트" type="button"></button>
+        <button class="swatch" data-color="cyan" style="background:#7cc8e0" aria-label="아이스 시안" type="button"></button>
+        <button class="swatch" data-color="amber" style="background:#d9a87c" aria-label="웜 앰버" type="button"></button>
+      </div>
+    </div>
+    <div class="sheet-list">
+      <div class="sheet-row">
+        <div class="sheet-row-main">
+          <div class="sheet-row-title">미디어 연동 (알림 액세스)</div>
+          <div class="sheet-row-sub" id="permNotifState">확인 중...</div>
+        </div>
+        <button class="sheet-mini" id="permNotifBtn" type="button">권한 켜기</button>
+      </div>
+      <div class="sheet-row">
+        <div class="sheet-row-main">
+          <div class="sheet-row-title">연락처</div>
+          <div class="sheet-row-sub" id="permContactsState">확인 중...</div>
+        </div>
+        <button class="sheet-mini" id="permContactsBtn" type="button">권한 허용</button>
+      </div>
+      <div class="sheet-row">
+        <div class="sheet-row-main">
+          <div class="sheet-row-title">최근 통화</div>
+          <div class="sheet-row-sub" id="permCallLogState">확인 중...</div>
+        </div>
+        <button class="sheet-mini" id="permCallLogBtn" type="button">권한 허용</button>
+      </div>
+    </div>
+    <div class="ota-card">
+      <div class="ota-head">
+        <span class="ota-title">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+          화면 업데이트
+        </span>
+        <span class="ota-chip" id="otaVersionChip">내장 v1.2.0</span>
+      </div>
+      <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
+      <div class="ota-actions">
+        <button class="ota-btn primary" id="otaCheckBtn" type="button">업데이트 확인</button>
+        <button class="ota-btn" id="otaResetBtn" type="button">기본 화면 복구</button>
+      </div>
+    </div>
+    <p class="sheet-p">안드로이드 13 이상에서 '카나로 Q 런처'가 알림 액세스 목록에 보이지 않으면 설정 &gt; 앱 &gt; 카나로 Q 런처 &gt; 우측 상단 메뉴 &gt; 제한된 설정 허용을 먼저 켜 주세요.</p>
+    <div class="sheet-actions">
+      <button class="sheet-btn" id="openSystemSettingsBtn" type="button">안드로이드 시스템 설정 열기</button>
+      <button class="sheet-close" id="closeSheet" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  var HAS_BRIDGE = !!(window.KanaroBridge && typeof window.KanaroBridge === 'object');
+  var PREVIEW = !HAS_BRIDGE;
+
+  function $(id) { return document.getElementById(id); }
+
+  // 모든 브릿지 호출은 try/catch 로 감싼다. (브라우저 미리보기에서는 undefined)
+  function bridgeCall(name) {
+    try {
+      var api = window.KanaroBridge;
+      if (!api || typeof api[name] !== 'function') return undefined;
+      var n = arguments.length;
+      if (n === 1) return api[name]();
+      if (n === 2) return api[name](arguments[1]);
+      return api[name](arguments[1], arguments[2]);
+    } catch (e) {
+      if (window.console && console.warn) console.warn('[Kanaro] bridge.' + name + ' failed', e);
+      return undefined;
+    }
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  // ---------- Toast ----------
+  var toastEl = $('toast');
+  var tTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = String(msg);
+    toastEl.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 2300);
+  }
+
+  // ---------- 포맷 유틸 ----------
+  function formatKR(input) {
+    var raw = String(input == null ? '' : input).trim();
+    if (!raw) return '';
+    if (/[*#]/.test(raw)) return raw;                 // USSD/특수번호는 그대로
+    var digits = raw.replace(/\D/g, '');
+    if (raw.indexOf('+82') === 0 && digits.indexOf('82') === 0) digits = '0' + digits.slice(2);
+    if (!digits) return raw;
+    if (/^(15|16|18)\d{2}/.test(digits) && digits.length <= 8) {
+      return digits.length <= 4 ? digits : digits.slice(0, 4) + '-' + digits.slice(4);
+    }
+    if (digits.indexOf('02') === 0) {
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 5) return digits.slice(0, 2) + '-' + digits.slice(2);
+      if (digits.length <= 9) return digits.slice(0, 2) + '-' + digits.slice(2, 5) + '-' + digits.slice(5);
+      return digits.slice(0, 2) + '-' + digits.slice(2, 6) + '-' + digits.slice(6, 10);
+    }
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 7) return digits.slice(0, 3) + '-' + digits.slice(3);
+    if (digits.length <= 10) return digits.slice(0, 3) + '-' + digits.slice(3, 6) + '-' + digits.slice(6);
+    return digits.slice(0, 3) + '-' + digits.slice(3, 7) + '-' + digits.slice(7, 11);
+  }
+
+  function formatTime(ms) {
+    var total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function cleanDigits(number) {
+    var raw = String(number == null ? '' : number).trim();
+    var digits = raw.replace(/\D/g, '');
+    if (raw.indexOf('+82') === 0 && digits.indexOf('82') === 0) digits = '0' + digits.slice(2);
+    return digits;
+  }
+
+  var CALL_TYPE_LABEL = {
+    incoming: '수신', outgoing: '발신', missed: '부재중', rejected: '거절',
+    blocked: '차단', voicemail: '음성사서함', answered: '외부 응답', other: '통화'
+  };
+
+  function normalizeCallType(t) {
+    var s = String(t == null ? '' : t).toLowerCase();
+    if (CALL_TYPE_LABEL[s]) return s;
+    var n = Number(t);
+    if (n === 1) return 'incoming';
+    if (n === 2) return 'outgoing';
+    if (n === 3) return 'missed';
+    if (n === 4) return 'voicemail';
+    if (n === 5) return 'rejected';
+    if (n === 6) return 'blocked';
+    if (n === 7) return 'answered';
+    return 'other';
+  }
+
+  function formatCallTime(ms) {
+    var raw = Number(ms) || 0;
+    if (!raw) return { rel: '', abs: '--:--' };
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return { rel: '', abs: '--:--' };
+    var now = new Date();
+    var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var startThat = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var dayDiff = Math.round((startToday - startThat) / 86400000);
+    var hh = String(d.getHours());
+    if (hh.length < 2) hh = '0' + hh;
+    var mm = String(d.getMinutes());
+    if (mm.length < 2) mm = '0' + mm;
+    var rel;
+    if (dayDiff <= 0) rel = '오늘';
+    else if (dayDiff === 1) rel = '어제';
+    else if (dayDiff < 7) rel = dayDiff + '일 전';
+    else if (d.getFullYear() === now.getFullYear()) rel = (d.getMonth() + 1) + '.' + d.getDate() + '.';
+    else rel = d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '.';
+    return { rel: rel, abs: hh + ':' + mm };
+  }
+
+  // ---------- 상태 ----------
+  var state = {
+    page: 'home',
+    notificationAccess: false,
+    contactsPermission: false,
+    callLogPermission: false,
+    contacts: [],
+    contactsAll: [],
+    contactsAllLoaded: false,
+    contactsLoaded: false,
+    callLogs: [],
+    callLogsLoaded: false,
+    contactTab: 'all',
+    searchQuery: '',
+    dialRaw: '',
+    media: {
+      hasPermission: false, audioActive: false, hasSession: false,
+      title: '', artist: '', album: '', packageName: '', appName: '',
+      state: 'none', duration: 0, position: 0, speed: 0
+    },
+    mediaBaseAt: 0,
+    volume: { percent: 65, muted: false },
+    draggingVolume: false,
+    ota: {
+      bundled: '1.2.0', bundledBuild: 3,
+      active: '1.2.0', activeBuild: 3,
+      source: 'bundled',
+      otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
+      manifestUrl: '',
+      status: 'idle', message: '', version: ''
+    }
+  };
+
+  // 미리보기(브라우저/미니앱) 샘플 데이터 — 실제 APK 에서는 브리지 값으로 대체된다.
+  var SAMPLE_CONTACTS = [
+    { name: '김민수', number: '010-0000-0001', digits: '01000000001', type: '휴대전화' },
+    { name: '이서연', number: '010-0000-0002', digits: '01000000002', type: '휴대전화' },
+    { name: '박지훈', number: '010-0000-0003', digits: '01000000003', type: '휴대전화' },
+    { name: '최지우', number: '010-0000-0004', digits: '01000000004', type: '직장' },
+    { name: '정다은', number: '010-0000-0005', digits: '01000000005', type: '직장' }
+  ];
+
+  function sampleCalls() {
+    var now = Date.now();
+    var m = 60000, h = 3600000, d = 86400000;
+    return [
+      { name: '김민수', number: '010-0000-0001', digits: '01000000001', type: 'outgoing', typeLabel: '발신', date: now - 12 * m, duration: 184 },
+      { name: '', number: '010-0000-0006', digits: '01000000006', type: 'missed', typeLabel: '부재중', date: now - 48 * m, duration: 0 },
+      { name: '이서연', number: '010-0000-0002', digits: '01000000002', type: 'incoming', typeLabel: '수신', date: now - 3 * h, duration: 421 },
+      { name: '박지훈', number: '010-0000-0003', digits: '01000000003', type: 'outgoing', typeLabel: '발신', date: now - 26 * h, duration: 65 },
+      { name: '', number: '010-0000-0007', digits: '01000000007', type: 'rejected', typeLabel: '거절', date: now - 29 * h, duration: 0 },
+      { name: '최지우', number: '010-0000-0004', digits: '01000000004', type: 'incoming', typeLabel: '수신', date: now - 2 * d, duration: 132 },
+      { name: '', number: '010-0000-0008', digits: '01000000008', type: 'missed', typeLabel: '부재중', date: now - 3 * d, duration: 0 },
+      { name: '정다은', number: '010-0000-0005', digits: '01000000005', type: 'outgoing', typeLabel: '발신', date: now - 5 * d, duration: 240 }
+    ];
+  }
+
+  var DEMO_TRACKS = [
+    { title: '밤편지', artist: '아이유', album: 'Palette', duration: 253000 },
+    { title: '여행', artist: '볼빨간사춘기', album: 'Red Diary Page.1', duration: 218000 },
+    { title: '사건의 지평선', artist: '윤하', album: 'END THEORY', duration: 252000 },
+    { title: '신호등', artist: '이무진', album: 'Room Vol.1', duration: 197000 }
+  ];
+
+  var MENU_APPS = [
+    { name: '안드로이드 오토', pkg: 'aa', svg: '<polygon points="12 3 21 19 12 15 3 19 12 3"/>' },
+    { name: '티맵', pkg: 'com.skt.tmap.ku', svg: '<circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/>' },
+    { name: '네이버 지도', pkg: 'com.nhn.android.nmap', svg: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><path d="M9 3v15M15 6v15"/>' },
+    { name: '유튜브 뮤직', pkg: 'com.google.android.apps.youtube.music', svg: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
+    { name: '유튜브', pkg: 'com.google.android.youtube', svg: '<rect x="3" y="6" width="18" height="12" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/>' },
+    { name: 'FM 라디오', pkg: 'com.syu.radio', svg: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-4"/><circle cx="9" cy="14" r="2"/><path d="M14 13h4M14 16h4"/>' },
+    { name: '전화 · 연락처', pkg: 'phone', svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>' },
+    { name: 'DSP · 음향', pkg: 'com.syu.eq', svg: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>' }
+  ];
+
+  var ICON_STAR = '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  var ICON_PHONE = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  var ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+  var CALL_ICON = {
+    incoming: '<svg viewBox="0 0 24 24"><path d="M17 7L7 17"/><path d="M16 17H7V8"/></svg>',
+    outgoing: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>',
+    missed: '<svg viewBox="0 0 24 24"><path d="M17 7L7 17"/><path d="M16 17H7V8"/></svg>',
+    rejected: '<svg viewBox="0 0 24 24"><path d="M17 7L7 17"/><path d="M16 17H7V8"/></svg>',
+    blocked: '<svg viewBox="0 0 24 24"><path d="M17 7L7 17"/><path d="M16 17H7V8"/><path d="M4 4l16 16"/></svg>',
+    voicemail: '<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M8 16v3M16 16v3"/></svg>',
+    answered: '<svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg>',
+    other: '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+  };
+  var VOL_MUTE_SVG = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  var VOL_ON_SVG = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+
+  // ---------- 미디어 ----------
+  var demoIndex = 0;
+
+  function mediaPlaying() {
+    var m = state.media || {};
+    if (m.hasSession) return m.state === 'playing' || m.state === 'buffering';
+    return !!m.audioActive;   // Android Auto / Bluetooth 폴백
+  }
+
+  function currentPosition() {
+    var m = state.media || {};
+    var pos = Number(m.position) || 0;
+    if (m.hasSession && m.state === 'playing') {
+      pos += (Date.now() - state.mediaBaseAt) * (Number(m.speed) || 1);
+    }
+    var dur = Number(m.duration) || 0;
+    if (dur > 0) pos = Math.min(pos, dur);
+    return Math.max(0, pos);
+  }
+
+  function renderMedia() {
+    var m = state.media || {};
+    var access = !!state.notificationAccess;
+    var hasSession = !!m.hasSession;
+    var audioActive = !!m.audioActive;
+    var playing = mediaPlaying();
+    var dur = Number(m.duration) || 0;
+
+    var title, sub;
+    if (hasSession && (m.title || m.artist)) {
+      title = m.title || m.appName || '재생 중';
+      var parts = [];
+      if (m.artist) parts.push(m.artist);
+      if (m.appName) parts.push(m.appName);
+      sub = parts.length ? parts.join(' · ') : '재생 중';
+    } else if (audioActive) {
+      title = 'Android Auto / Bluetooth';
+      sub = '오토·블루투스에서 재생 중';
+    } else {
+      title = '재생 대기 중';
+      sub = access ? '오토·블루투스에서 재생을 시작해 보세요' : '연동 권한을 켜면 곡 정보가 표시돼요';
+    }
+
+    $('trackTitle').textContent = title;
+    $('trackSub').textContent = sub;
+
+    // 소스 태그 / 권한 배지
+    if (!access) {
+      $('permBtn').style.display = '';
+      $('homeMediaSrc').style.display = 'none';
+    } else {
+      $('permBtn').style.display = 'none';
+      $('homeMediaSrc').style.display = '';
+      $('homeMediaSrc').textContent = hasSession && m.appName
+        ? m.appName
+        : (audioActive ? '오토 · Bluetooth' : '연결됨');
+    }
+
+    // 재생 아이콘
+    var icon = playing
+      ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+    $('playIcon').innerHTML = icon;
+    $('playBtn').setAttribute('aria-label', playing ? '일시 정지' : '재생');
+    $('albumArt').classList.toggle('playing', playing);
+
+    // 진행 바
+    var track = $('progTrack');
+    var fill = $('progFill');
+    if (hasSession && dur > 0) {
+      track.classList.remove('indeterminate');
+      fill.style.width = Math.max(0, Math.min(100, (currentPosition() / dur) * 100)) + '%';
+    } else if (playing) {
+      track.classList.add('indeterminate');
+      fill.style.width = '';
+    } else {
+      track.classList.remove('indeterminate');
+      fill.style.width = '0%';
+    }
+
+    // 상단 상태 텍스트
+    $('topMode').textContent = playing
+      ? ((hasSession && m.appName) ? m.appName : '미디어 재생 중')
+      : '오토 대기';
+  }
+
+  function previewLoadTrack(i, stateStr) {
+    var t = DEMO_TRACKS[i];
+    state.media = Object.assign({}, state.media, {
+      hasPermission: true, hasSession: true, audioActive: true,
+      title: t.title, artist: t.artist, album: t.album,
+      packageName: 'com.google.android.apps.youtube.music', appName: 'YouTube Music',
+      state: stateStr || 'playing', duration: t.duration, position: 0,
+      speed: stateStr === 'playing' ? 1 : 0
+    });
+    state.mediaBaseAt = Date.now();
+  }
+
+  function previewAction(act) {
+    var m = state.media;
+    if (act === 'toggle') act = mediaPlaying() ? 'pause' : 'play';
+    if (act === 'play' || act === 'pause') {
+      if (act === 'pause') {
+        state.media = Object.assign({}, m, { position: currentPosition(), state: 'paused', speed: 0 });
+      } else {
+        state.media = Object.assign({}, m, { state: 'playing', speed: 1 });
+      }
+      state.mediaBaseAt = Date.now();
+    } else if (act === 'next') {
+      demoIndex = (demoIndex + 1) % DEMO_TRACKS.length;
+      previewLoadTrack(demoIndex, mediaPlaying() ? 'playing' : 'paused');
+    } else if (act === 'prev') {
+      demoIndex = (demoIndex - 1 + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+      previewLoadTrack(demoIndex, mediaPlaying() ? 'playing' : 'paused');
+    }
+    renderMedia();
+  }
+
+  function doMediaAction(act) {
+    if (PREVIEW) { previewAction(act); return; }
+    if (act === 'toggle') act = mediaPlaying() ? 'pause' : 'play';
+    bridgeCall('mediaAction', act);
+    if (act === 'play' || act === 'pause') {
+      // 즉시 반응하도록 낙관적 갱신 (실제 상태는 곧 브리지에서 다시 들어온다)
+      state.media = Object.assign({}, state.media, {
+        state: act === 'play' ? 'playing' : 'paused',
+        speed: act === 'play' ? 1 : 0,
+        position: currentPosition()
+      });
+      state.mediaBaseAt = Date.now();
+      renderMedia();
+    }
+    setTimeout(pullMediaState, 350);
+    setTimeout(pullMediaState, 900);
+  }
+
+  function pullMediaState() {
+    if (PREVIEW) return;
+    var s = bridgeCall('getMediaState');
+    if (!s) return;
+    try {
+      var d = JSON.parse(s);
+      if (d && typeof d === 'object') {
+        state.media = d;
+        state.mediaBaseAt = Date.now();
+        state.notificationAccess = !!d.hasPermission;
+        renderMedia();
+        renderPermissionUi();
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  window.onMediaUpdate = function(data) {
+    try {
+      var d = typeof data === 'string' ? JSON.parse(data) : data;
+      if (!d || typeof d !== 'object') return;
+      state.media = d;
+      state.mediaBaseAt = Date.now();
+      state.notificationAccess = !!d.hasPermission;
+      renderMedia();
+      renderPermissionUi();
+    } catch (e) {
+      if (window.console && console.warn) console.warn('[Kanaro] onMediaUpdate', e);
+    }
+  };
+
+  // ---------- 볼륨 ----------
+  function renderVolume() {
+    var v = state.volume || {};
+    var pct = Math.max(0, Math.min(100, Math.round(Number(v.percent) || 0)));
+    var range = $('volRange');
+    if (!state.draggingVolume) range.value = String(pct);
+    range.style.setProperty('--fill', pct + '%');
+    $('volVal').textContent = pct + '%';
+    var muted = pct === 0 || !!v.muted;
+    $('volMute').innerHTML = muted ? VOL_MUTE_SVG : VOL_ON_SVG;
+    $('volMute').classList.toggle('muted', muted);
+    $('volMute').setAttribute('aria-label', muted ? '소리 켜기' : '음소거');
+  }
+
+  var volSendTimer = null;
+  function applyVolume(pct, immediate) {
+    pct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    state.volume = Object.assign({}, state.volume, { percent: pct, muted: pct === 0 });
+    renderVolume();
+    if (PREVIEW) return;
+    clearTimeout(volSendTimer);
+    if (immediate) {
+      bridgeCall('setMusicVolume', pct);
+    } else {
+      volSendTimer = setTimeout(function() { bridgeCall('setMusicVolume', pct); }, 80);
+    }
+  }
+
+  function pullVolumeState() {
+    if (PREVIEW) return;
+    var s = bridgeCall('getVolumeState');
+    if (!s) return;
+    try {
+      var d = JSON.parse(s);
+      if (d && typeof d === 'object' && !state.draggingVolume) {
+        state.volume = d;
+        renderVolume();
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  window.onVolumeUpdate = function(data) {
+    try {
+      var d = typeof data === 'string' ? JSON.parse(data) : data;
+      if (!d || typeof d !== 'object') return;
+      if (state.draggingVolume) return;
+      state.volume = d;
+      renderVolume();
+    } catch (e) { /* 무시 */ }
+  };
+
+  // ---------- 권한 ----------
+  function renderPermissionUi() {
+    var notif = !!state.notificationAccess;
+    var contacts = !!state.contactsPermission;
+    var calllog = !!state.callLogPermission;
+
+    var ns = $('permNotifState');
+    if (ns) {
+      ns.textContent = notif ? '켜짐 · 재생 정보 연동 중' : '꺼짐 · 설정에서 켜 주세요';
+      ns.className = 'sheet-row-sub ' + (notif ? 'on' : 'off');
+    }
+    var nb = $('permNotifBtn');
+    if (nb) nb.textContent = notif ? '설정 열기' : '권한 켜기';
+
+    var cs = $('permContactsState');
+    if (cs) {
+      cs.textContent = contacts ? '허용됨' : '허용 필요';
+      cs.className = 'sheet-row-sub ' + (contacts ? 'on' : 'off');
+    }
+    var cb = $('permContactsBtn');
+    if (cb) cb.textContent = contacts ? '앱 설정' : '권한 허용';
+
+    var ls = $('permCallLogState');
+    if (ls) {
+      ls.textContent = calllog ? '허용됨' : '허용 필요';
+      ls.className = 'sheet-row-sub ' + (calllog ? 'on' : 'off');
+    }
+    var lb = $('permCallLogBtn');
+    if (lb) lb.textContent = calllog ? '앱 설정' : '권한 허용';
+
+    renderOtaUi();
+  }
+
+  window.onPermissionResult = function(kind, granted) {
+    try {
+      if (kind === 'contacts') {
+        var was = state.contactsPermission;
+        state.contactsPermission = !!granted;
+        if (granted && !was) {
+          loadContacts(state.searchQuery);
+          toast('연락처 권한이 허용됐어요');
+        } else if (!granted && was) {
+          toast('연락처 권한이 필요해요');
+        }
+        renderPermissionUi();
+        renderContacts();
+      } else if (kind === 'calllog') {
+        var wasL = state.callLogPermission;
+        state.callLogPermission = !!granted;
+        if (granted && !wasL) {
+          loadCallLogs();
+          toast('최근 통화 권한이 허용됐어요');
+        } else if (!granted && wasL) {
+          toast('최근 통화 권한이 필요해요');
+        }
+        renderPermissionUi();
+        renderContacts();
+      } else if (kind === 'notification') {
+        state.notificationAccess = !!granted;
+        renderPermissionUi();
+        renderMedia();
+      }
+    } catch (e) { /* 무시 */ }
+  };
+
+  // 돌아왔을 때(연락처 저장 화면, 다이얼, 설정 등) 목록·권한 자동 새로고침
+  window.onResumeRefresh = function() {
+    try {
+      if (PREVIEW) {
+        renderPermissionUi();
+        renderContacts();
+        return;
+      }
+      var cp = !!bridgeCall('hasContactsPermission');
+      var lp = !!bridgeCall('hasCallLogPermission');
+      var changed = (cp !== state.contactsPermission) || (lp !== state.callLogPermission);
+      state.contactsPermission = cp;
+      state.callLogPermission = lp;
+      if (cp) {
+        loadContacts(state.searchQuery);
+        if (state.searchQuery.trim() !== '') loadAllContacts();
+      }
+      if (lp) loadCallLogs();
+      if (changed) renderPermissionUi();
+      renderContacts();
+    } catch (e) { /* 무시 */ }
+  };
+
+  function openNotificationSettings() {
+    if (PREVIEW) { toast('기기(APK)에서 알림 액세스 설정이 열려요'); return; }
+    bridgeCall('openNotificationAccessSettings');
+  }
+  function openAppSettings() {
+    if (PREVIEW) { toast('기기(APK)에서 앱 설정이 열려요'); return; }
+    bridgeCall('openAppSettings');
+  }
+  function openSystemSettings() {
+    if (PREVIEW) { toast('기기(APK)에서 시스템 설정이 열려요'); return; }
+    bridgeCall('openSystemSettings');
+  }
+  function requestContactsPermission() {
+    if (PREVIEW) {
+      state.contactsPermission = true;
+      loadContacts(state.searchQuery);
+      renderPermissionUi();
+      return;
+    }
+    bridgeCall('requestContactsPermission');
+  }
+  function requestCallLogPermission() {
+    if (PREVIEW) {
+      state.callLogPermission = true;
+      loadCallLogs();
+      renderPermissionUi();
+      renderContacts();
+      return;
+    }
+    bridgeCall('requestCallLogPermission');
+  }
+  function launchAA() {
+    if (PREVIEW) { toast('안드로이드 오토(Zlink/Carlink) 실행'); return; }
+    bridgeCall('launchAndroidAuto');
+  }
+  function launchAppPkg(pkg, label) {
+    if (PREVIEW) { toast((label || '앱') + ' 실행'); return; }
+    bridgeCall('launchApp', pkg);
+  }
+
+  // ---------- 연락처 ----------
+  function favKey(digits) { return 'kanaro_fav_' + digits; }
+  function isFav(c) {
+    if (c.starred) return true;
+    try { return localStorage.getItem(favKey(c.digits)) === '1'; } catch (e) { return false; }
+  }
+  function toggleFav(c) {
+    if (c.starred) { toast('연락처 앱에서 지정된 즐겨찾기예요'); return; }
+    try {
+      if (localStorage.getItem(favKey(c.digits)) === '1') {
+        localStorage.removeItem(favKey(c.digits));
+        toast((c.name || '연락처') + ' 즐겨찾기 해제');
+      } else {
+        localStorage.setItem(favKey(c.digits), '1');
+        toast((c.name || '연락처') + ' 즐겨찾기 고정');
+      }
+    } catch (e) { /* 저장 실패 무시 */ }
+    renderContacts();
+  }
+
+  var searchTimer = null;
+  function loadContacts(query) {
+    var q = query == null ? state.searchQuery : String(query || '');
+    if (PREVIEW) {
+      var ql = q.trim().toLowerCase();
+      var qd = ql.replace(/\D/g, '');
+      state.contacts = SAMPLE_CONTACTS
+        .filter(function(c) {
+          if (!ql) return true;
+          return c.name.toLowerCase().indexOf(ql) >= 0 || (qd && c.digits.indexOf(qd) >= 0);
+        })
+        .map(function(c, i) {
+          return { id: i + 1, name: c.name, number: c.number, digits: c.digits, type: c.type, starred: false };
+        });
+    } else {
+      var raw = bridgeCall('getContacts', q);
+      var arr = [];
+      try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
+      state.contacts = Array.isArray(arr) ? arr : [];
+    }
+    state.contactsLoaded = true;
+    if (q.trim() === '') {
+      state.contactsAll = state.contacts.slice();
+      state.contactsAllLoaded = true;
+    }
+    renderContacts();
+  }
+
+  function loadAllContacts() {
+    if (PREVIEW) return;
+    var raw = bridgeCall('getContacts', '');
+    var arr = [];
+    try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
+    state.contactsAll = Array.isArray(arr) ? arr : [];
+    state.contactsAllLoaded = true;
+  }
+
+  function findContactByDigits(digits) {
+    var d = String(digits || '').replace(/\D/g, '');
+    if (!d) return null;
+    var list = (state.contactsAll && state.contactsAll.length) ? state.contactsAll : state.contacts;
+    for (var i = 0; i < list.length; i++) {
+      var cd = String(list[i].digits || '').replace(/\D/g, '');
+      if (!cd) continue;
+      if (cd === d) return list[i];
+      // 국가번호/앞자리 표기 차이만 허용 (예: 1012345678 ↔ 01012345678 처럼 10자리 이상 동일 끝자리)
+      if (cd.length >= 10 && d.length >= 10 && cd.slice(-10) === d.slice(-10)) return list[i];
+    }
+    return null;
+  }
+
+  // ---------- 최근 통화 ----------
+  function loadCallLogs() {
+    if (PREVIEW) {
+      state.callLogs = sampleCalls();
+      state.callLogsLoaded = true;
+      renderContacts();
+      return;
+    }
+    if (!state.callLogPermission) {
+      state.callLogs = [];
+      state.callLogsLoaded = false;
+      renderContacts();
+      return;
+    }
+    var raw = bridgeCall('getCallLogs', 50);
+    var arr = [];
+    try { arr = raw ? JSON.parse(raw) : []; } catch (e) { arr = []; }
+    state.callLogs = Array.isArray(arr) ? arr : [];
+    state.callLogsLoaded = true;
+    renderContacts();
+  }
+
+  function saveContact(name, phone) {
+    var cleaned = String(phone == null ? '' : phone).replace(/[^0-9*#+]/g, '').slice(0, 24);
+    if (cleaned && (cleaned.match(/\d/g) || []).length < 2) {
+      toast('전화번호를 확인해 주세요');
+      return;
+    }
+    if (PREVIEW) {
+      toast((cleaned ? formatKR(cleaned) : '새 연락처') + ' 저장 화면 연결 (기기에서 열림)');
+      return;
+    }
+    bridgeCall('addContact', String(name || '').trim(), cleaned);
+  }
+
+  function renderCallLogs(listEl, countEl) {
+    if (!state.callLogPermission) {
+      countEl.textContent = '권한 필요';
+      var box = el('div', 'empty-box');
+      box.appendChild(el('strong', null, '최근 통화 권한이 필요해요'));
+      box.appendChild(el('p', null, '권한을 허용하면 최근 통화 기록을 보고 바로 전화를 걸거나 연락처로 저장할 수 있어요.'));
+      var btn = el('button', 'perm-btn', '최근 통화 권한 켜기');
+      btn.type = 'button';
+      btn.addEventListener('click', requestCallLogPermission);
+      box.appendChild(btn);
+      var link = el('button', 'mini-link', '앱 설정 열기');
+      link.type = 'button';
+      link.addEventListener('click', openAppSettings);
+      box.appendChild(link);
+      listEl.appendChild(box);
+      return;
+    }
+    if (!state.callLogsLoaded) {
+      // 아직 불러오지 않았으면 한 번 불러온다 (loadCallLogs → renderContacts 재진입)
+      loadCallLogs();
+      return;
+    }
+
+    var q = state.searchQuery.trim().toLowerCase();
+    var qd = q.replace(/\D/g, '');
+    var items = state.callLogs.filter(function(c) {
+      if (!q) return true;
+      var digits = cleanDigits(c.digits || c.number);
+      var contact = findContactByDigits(digits);
+      var nm = String(c.name || (contact && contact.name) || '').toLowerCase();
+      return nm.indexOf(q) >= 0 || (qd && digits.indexOf(qd) >= 0);
+    });
+    countEl.textContent = items.length + '건';
+
+    if (!items.length) {
+      listEl.appendChild(el('div', 'list-empty', q ? '검색 결과가 없어요' : '최근 통화 기록이 없어요'));
+      return;
+    }
+
+    items.slice(0, 50).forEach(function(c) {
+      var digits = cleanDigits(c.digits || c.number);
+      var contact = findContactByDigits(digits);
+      var name = String(c.name || '').trim() || (contact && contact.name) || '';
+      var numFmt = formatKR(c.number || digits);
+      var type = normalizeCallType(c.type);
+      var label = c.typeLabel || CALL_TYPE_LABEL[type] || '통화';
+      var t = formatCallTime(c.date);
+
+      var row = el('div', 'contact-item call-item');
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('data-type', type);
+
+      var dir = el('div', 'call-dir ' + type);
+      dir.innerHTML = CALL_ICON[type] || CALL_ICON.other;
+      row.appendChild(dir);
+
+      var meta = el('div', 'contact-meta');
+      meta.appendChild(el('div', 'c-name', name || numFmt));
+      meta.appendChild(el('div', 'c-phone', name ? (label + ' · ' + numFmt) : label));
+      row.appendChild(meta);
+
+      var time = el('div', 'call-time');
+      time.appendChild(el('span', 'ct-rel', t.rel));
+      time.appendChild(el('span', 'ct-time', t.abs));
+      row.appendChild(time);
+
+      if (!contact && digits.length >= 3) {
+        var save = el('button', 'call-save');
+        save.type = 'button';
+        save.setAttribute('aria-label', (name || numFmt) + ' 연락처에 저장');
+        save.innerHTML = ICON_PLUS;
+        save.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          saveContact('', digits);
+        });
+        row.appendChild(save);
+      }
+
+      row.addEventListener('click', function() { placeCall(digits || c.number); });
+      row.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); row.click(); }
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderContacts() {
+    var listEl = $('contactList');
+    var countEl = $('contactsCount');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    // 최근 통화 탭
+    if (state.contactTab === 'recent') {
+      renderCallLogs(listEl, countEl);
+      return;
+    }
+
+    if (!state.contactsPermission) {
+      countEl.textContent = '권한 필요';
+      var box = el('div', 'empty-box');
+      box.appendChild(el('strong', null, '연락처 권한이 필요해요'));
+      box.appendChild(el('p', null, '권한을 허용하면 기기 연락처를 검색하고 바로 전화를 걸 수 있어요.'));
+      var btn = el('button', 'perm-btn', '연락처 권한 허용');
+      btn.type = 'button';
+      btn.addEventListener('click', requestContactsPermission);
+      box.appendChild(btn);
+      var link = el('button', 'mini-link', '앱 설정 열기');
+      link.type = 'button';
+      link.addEventListener('click', openAppSettings);
+      box.appendChild(link);
+      listEl.appendChild(box);
+      return;
+    }
+
+    var q = state.searchQuery.trim().toLowerCase();
+    var qd = q.replace(/\D/g, '');
+    var items = state.contacts.filter(function(c) {
+      if (state.contactTab === 'fav' && !isFav(c)) return false;
+      if (!q) return true;
+      return String(c.name || '').toLowerCase().indexOf(q) >= 0 ||
+        (qd && String(c.digits || '').indexOf(qd) >= 0);
+    });
+    items.sort(function(a, b) {
+      var favDiff = Number(isFav(b)) - Number(isFav(a));
+      if (favDiff !== 0) return favDiff;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+    countEl.textContent = items.length + '명';
+
+    if (!items.length) {
+      var msg = (state.contactTab === 'fav' && !q)
+        ? '즐겨찾기한 연락처가 없어요'
+        : (q ? '검색 결과가 없어요' : '표시할 연락처가 없어요');
+      listEl.appendChild(el('div', 'list-empty', msg));
+      return;
+    }
+
+    items.slice(0, 150).forEach(function(c) {
+      var row = el('div', 'contact-item');
+      var fav = isFav(c);
+      var initial = String(c.name || '?').trim().charAt(0) || '?';
+      row.appendChild(el('div', 'c-avatar', initial));
+
+      var meta = el('div', 'contact-meta');
+      meta.setAttribute('role', 'button');
+      meta.setAttribute('tabindex', '0');
+      meta.appendChild(el('div', 'c-name', c.name || formatKR(c.number)));
+      var sub = formatKR(c.number || c.digits);
+      if (c.type) sub += ' · ' + c.type;
+      meta.appendChild(el('div', 'c-phone', sub));
+      meta.addEventListener('click', function() {
+        state.dialRaw = String(c.digits || c.number || '').replace(/[^0-9*#+]/g, '');
+        updateDial();
+        try {
+          if (window.matchMedia && window.matchMedia('(max-width: 779px)').matches) {
+            $('dialDisplay').scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        } catch (e) { /* 무시 */ }
+      });
+      meta.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); meta.click(); }
+      });
+      row.appendChild(meta);
+
+      var actions = el('div', 'c-actions');
+      var favBtn = el('button', 'fav-btn' + (fav ? ' active' : ''));
+      favBtn.type = 'button';
+      favBtn.setAttribute('aria-label', fav ? '즐겨찾기 해제' : '즐겨찾기 고정');
+      favBtn.innerHTML = ICON_STAR;
+      favBtn.addEventListener('click', function(ev) { ev.stopPropagation(); toggleFav(c); });
+      var callBtn = el('button', 'call-mini');
+      callBtn.type = 'button';
+      callBtn.setAttribute('aria-label', '전화 걸기');
+      callBtn.innerHTML = ICON_PHONE;
+      callBtn.addEventListener('click', function(ev) { ev.stopPropagation(); placeCall(c.digits || c.number); });
+      actions.appendChild(favBtn);
+      actions.appendChild(callBtn);
+      row.appendChild(actions);
+
+      listEl.appendChild(row);
+    });
+  }
+
+  // ---------- 다이얼 패드 ----------
+  var KEYS = [
+    ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
+    ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+    ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+    ['*', ''], ['0', '+'], ['#', '']
+  ];
+
+  function buildKeypad() {
+    var keypad = $('keypad');
+    if (!keypad) return;
+    KEYS.forEach(function(pair) {
+      var k = pair[0], sub = pair[1];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key-btn';
+      b.setAttribute('aria-label', k);
+      b.appendChild(el('span', 'key-num', k));
+      b.appendChild(el('span', 'key-sub', sub));
+      b.addEventListener('click', function() {
+        if (state.dialRaw.length >= 18) { toast('번호가 너무 길어요'); return; }
+        state.dialRaw += k;
+        updateDial();
+      });
+      keypad.appendChild(b);
+    });
+  }
+
+  function updateDial() {
+    var elx = $('dialDisplay');
+    if (!elx) return;
+    if (state.dialRaw) {
+      elx.textContent = formatKR(state.dialRaw);
+      elx.classList.remove('empty');
+    } else {
+      elx.textContent = '전화번호 입력';
+      elx.classList.add('empty');
+    }
+    var saveBtn = $('dialSave');
+    if (saveBtn) saveBtn.classList.toggle('dim', !state.dialRaw);
+  }
+
+  function placeCall(number) {
+    var cleaned = String(number == null ? '' : number).replace(/[^0-9*#+]/g, '');
+    if ((cleaned.match(/\d/g) || []).length < 2) {
+      toast('전화번호를 확인해 주세요');
+      return;
+    }
+    if (PREVIEW) {
+      toast(formatKR(cleaned) + ' 전화 화면 연결 (기기에서 다이얼 열림)');
+      return;
+    }
+    bridgeCall('dialNumber', cleaned);
+  }
+
+  function bindDial() {
+    var backBtn = $('dialBack');
+    var backHoldTimer = null;
+    var backLongPressed = false;
+    backBtn.addEventListener('click', function() {
+      if (backLongPressed) { backLongPressed = false; return; }
+      state.dialRaw = state.dialRaw.slice(0, -1);
+      updateDial();
+    });
+    backBtn.addEventListener('pointerdown', function() {
+      backLongPressed = false;
+      if (backHoldTimer) clearTimeout(backHoldTimer);
+      backHoldTimer = setTimeout(function() {
+        backLongPressed = true;
+        state.dialRaw = '';
+        updateDial();
+        toast('전화번호를 모두 지웠어요');
+      }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev) {
+      backBtn.addEventListener(ev, function() {
+        if (backHoldTimer) { clearTimeout(backHoldTimer); backHoldTimer = null; }
+      });
+    });
+    $('dialCall').addEventListener('click', function() {
+      if (!state.dialRaw) { toast('전화번호를 먼저 눌러 주세요'); return; }
+      if (state.dialRaw.replace(/\D/g, '').length < 2) { toast('전화번호를 확인해 주세요'); return; }
+      placeCall(state.dialRaw);
+    });
+    // 다이얼 패드에 입력된 번호를 연락처로 저장 (+)
+    $('dialSave').addEventListener('click', function() {
+      if (!state.dialRaw) { toast('다이얼 패드에 번호를 입력해 주세요'); return; }
+      saveContact('', state.dialRaw);
+    });
+    // 연락처 헤더 + 버튼 — 입력된 번호가 있으면 그 번호로, 없으면 새 연락처 저장 화면
+    $('contactsAdd').addEventListener('click', function() {
+      saveContact('', state.dialRaw || '');
+    });
+  }
+
+  // ---------- 화면 자동 업데이트 (OTA) UI ----------
+  function defaultOtaState() {
+    return {
+      bundled: '1.2.0', bundledBuild: 3,
+      active: '1.2.0', activeBuild: 3,
+      source: 'bundled',
+      otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
+      manifestUrl: 'https://raw.githubusercontent.com/a47888/canaro/main/ota/version.json',
+      status: 'idle', message: '', version: ''
+    };
+  }
+
+  function refreshOtaInfo() {
+    if (PREVIEW) {
+      var keep = state.ota;
+      state.ota = Object.assign(defaultOtaState(), {
+        status: keep.status === 'checking' || keep.status === 'downloading' ? keep.status : keep.status,
+        message: keep.message, version: keep.version,
+        source: keep.source, active: keep.active
+      });
+      renderOtaUi();
+      return;
+    }
+    var raw = bridgeCall('getUiVersionInfo');
+    if (raw) {
+      try {
+        var d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          var prevStatus = state.ota.status;
+          var busy = prevStatus === 'checking' || prevStatus === 'downloading';
+          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.0');
+          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 3;
+          state.ota.active = String(d.active || state.ota.bundled);
+          state.ota.activeBuild = Number(d.activeBuild) || 0;
+          state.ota.source = d.source === 'ota' ? 'ota' : 'bundled';
+          state.ota.otaVersion = String(d.otaVersion || '');
+          state.ota.otaBuild = Number(d.otaBuild) || 0;
+          state.ota.installedAt = Number(d.installedAt) || 0;
+          state.ota.notes = String(d.notes || '');
+          state.ota.manifestUrl = String(d.manifestUrl || state.ota.manifestUrl || '');
+          if (!busy) {
+            state.ota.status = 'idle';
+            state.ota.message = '';
+          }
+        }
+      } catch (e) { /* 무시 */ }
+    }
+    renderOtaUi();
+  }
+
+  function renderOtaUi() {
+    var o = state.ota || {};
+    var chip = $('otaVersionChip');
+    if (chip) {
+      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.0'));
+    }
+    var ver = $('sheetVer');
+    if (ver) ver.textContent = 'v' + (o.bundled || '1.2.0');
+
+    var st = $('otaStatus');
+    if (st) {
+      var cls = 'ota-status';
+      var msg = o.message || '';
+      if (!msg) {
+        if (o.status === 'checking') msg = '업데이트 서버를 확인하는 중...';
+        else if (o.status === 'downloading') msg = '새 화면을 내려받는 중...';
+        else if (o.status === 'done') msg = '업데이트 완료 · 새 화면을 적용했어요';
+        else if (o.status === 'up_to_date') msg = '최신 화면을 쓰고 있어요';
+        else if (o.status === 'offline') msg = '오프라인 상태예요 · 인터넷 연결 후 다시 확인해 주세요';
+        else if (o.status === 'error') msg = '업데이트를 확인하지 못했어요';
+        else if (o.status === 'reset') msg = '기본 화면으로 복구했어요';
+        else msg = o.source === 'ota'
+          ? '업데이트 화면 사용 중 · 새 버전을 자동으로 확인해요'
+          : '새 화면을 자동으로 확인하고 적용해요';
+      }
+      if (o.status === 'error' || o.status === 'offline') cls += ' err';
+      else if (o.status === 'done' || o.status === 'up_to_date' || o.status === 'reset') cls += ' ok';
+      else if (o.status === 'checking' || o.status === 'downloading') cls += ' busy';
+      st.className = cls;
+      st.textContent = msg;
+    }
+    var busy = o.status === 'checking' || o.status === 'downloading';
+    var checkBtn = $('otaCheckBtn');
+    if (checkBtn) {
+      checkBtn.disabled = busy;
+      checkBtn.textContent = busy ? '확인 중...' : '업데이트 확인';
+    }
+    var resetBtn = $('otaResetBtn');
+    if (resetBtn) resetBtn.disabled = busy;
+  }
+
+  function requestUiUpdateCheck() {
+    var o = state.ota;
+    if (o.status === 'checking' || o.status === 'downloading') return;
+    o.status = 'checking';
+    o.message = '';
+    o.version = '';
+    renderOtaUi();
+    if (PREVIEW) {
+      setTimeout(function() {
+        if (state.ota.status !== 'checking') return;
+        state.ota.status = 'up_to_date';
+        state.ota.message = '최신 화면을 쓰고 있어요 (v' + state.ota.bundled + ')';
+        renderOtaUi();
+        toast('최신 화면을 쓰고 있어요');
+      }, 650);
+      return;
+    }
+    bridgeCall('checkUiUpdate');
+  }
+
+  function requestUiReset() {
+    var o = state.ota;
+    if (o.status === 'checking' || o.status === 'downloading') return;
+    if (PREVIEW) {
+      o.source = 'bundled';
+      o.active = o.bundled;
+      o.status = 'reset';
+      o.message = '기본 화면으로 복구했어요';
+      renderOtaUi();
+      toast('기본 화면으로 복구했어요');
+      return;
+    }
+    o.status = 'reset';
+    o.message = '기본 화면으로 복구하는 중...';
+    renderOtaUi();
+    bridgeCall('resetUiToBundled');
+  }
+
+  window.onUiUpdateStatus = function(data) {
+    try {
+      var d = typeof data === 'string' ? JSON.parse(data) : data;
+      if (!d || typeof d !== 'object') return;
+      state.ota.status = String(d.state || '');
+      state.ota.message = String(d.message || '');
+      if (d.version) state.ota.version = String(d.version);
+      if (d.state === 'done' && d.version) {
+        state.ota.source = 'ota';
+        state.ota.active = String(d.version);
+      }
+      if (d.state === 'reset') {
+        state.ota.source = 'bundled';
+        state.ota.active = state.ota.bundled;
+      }
+      renderOtaUi();
+      if (d.state === 'done' || d.state === 'up_to_date' || d.state === 'error' || d.state === 'offline' || d.state === 'reset') {
+        if (d.message) toast(d.message);
+      }
+    } catch (e) { /* 무시 */ }
+  };
+
+  // ---------- 페이지 / 독 ----------
+  var PAGE_IDS = { home: 'pageHome', phone: 'pagePhone', menu: 'pageMenu' };
+  var currentPage = 'home';
+
+  function updateDockActive() {
+    var sheetOpen = $('sheetBg').classList.contains('open');
+    document.querySelectorAll('.dock-btn').forEach(function(b) {
+      var k = b.dataset.dock;
+      // 설정 시트가 열려 있으면 설정 탭만 활성화(오버레이), 닫으면 현재 페이지 탭 활성화
+      b.classList.toggle('active', sheetOpen ? k === 'settings' : k === currentPage);
+    });
+  }
+
+  function onEnterPhone() {
+    if (!PREVIEW) {
+      var p = !!bridgeCall('hasContactsPermission');
+      var lp = !!bridgeCall('hasCallLogPermission');
+      var changed = (p !== state.contactsPermission) || (lp !== state.callLogPermission);
+      state.contactsPermission = p;
+      state.callLogPermission = lp;
+      if (changed) renderPermissionUi();
+      if (state.contactsPermission && !state.contactsLoaded) {
+        loadContacts(state.searchQuery);
+      }
+      if (state.contactsPermission && state.searchQuery.trim() !== '' && !state.contactsAllLoaded) {
+        loadAllContacts();
+      }
+      if (state.callLogPermission && !state.callLogsLoaded) {
+        loadCallLogs();
+      }
+    }
+    renderContacts();
+    updateDial();
+  }
+
+  function showPage(name) {
+    if (!PAGE_IDS[name]) name = 'home';
+    currentPage = name;
+    state.page = name;
+    Object.keys(PAGE_IDS).forEach(function(k) {
+      var elp = $(PAGE_IDS[k]);
+      if (elp) elp.classList.toggle('active', k === name);
+    });
+    updateDockActive();
+    if (name === 'phone') onEnterPhone();
+  }
+  window.showPage = showPage;
+  window.KanaroHandleBack = function() {
+    try {
+      var sheetBg = $('sheetBg');
+      if (sheetBg && sheetBg.classList.contains('open')) {
+        sheetBg.classList.remove('open');
+        updateDockActive();
+        return true;
+      }
+      if (currentPage !== 'home') {
+        showPage('home');
+        return true;
+      }
+      return true; // 홈에서는 런처가 닫히지 않는다
+    } catch (e) {
+      return true;
+    }
+  };
+
+  // ---------- 메뉴 ----------
+  function buildMenu() {
+    var menuGrid = $('menuGrid');
+    if (!menuGrid) return;
+    MENU_APPS.forEach(function(a) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menu-item';
+      btn.innerHTML = '<svg viewBox="0 0 24 24">' + a.svg + '</svg><span></span>';
+      btn.querySelector('span').textContent = a.name;
+      btn.addEventListener('click', function() {
+        if (a.pkg === 'phone') showPage('phone');
+        else if (a.pkg === 'aa') launchAA();
+        else launchAppPkg(a.pkg, a.name);
+      });
+      menuGrid.appendChild(btn);
+    });
+  }
+
+  // ---------- 시계 / GPS / 밝기 / 테마 ----------
+  function tick() {
+    var d = new Date();
+    var h24 = d.getHours();
+    var m = String(d.getMinutes()).padStart(2, '0');
+    $('topTime').textContent = String(h24).padStart(2, '0') + ':' + m;
+    $('bigClock').textContent = (h24 % 12 || 12) + ':' + m;
+    $('bigAmpm').textContent = h24 >= 12 ? 'PM' : 'AM';
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    $('dateText').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ')';
+  }
+
+  var gpsId = null;
+  function bindSpeed() {
+    var speedBtn = $('speedBtn');
+    speedBtn.addEventListener('click', function() {
+      if (gpsId !== null) {
+        navigator.geolocation.clearWatch(gpsId);
+        gpsId = null;
+        speedBtn.classList.remove('on');
+        $('spdVal').textContent = '0';
+        $('spdMeta').innerHTML = 'GPS 대기<br>눌러서 측정';
+        return;
+      }
+      if (!navigator.geolocation) { toast('GPS 미지원 기기예요'); return; }
+      speedBtn.classList.add('on');
+      $('spdMeta').innerHTML = '연결 중...<br>눌러서 중지';
+      gpsId = navigator.geolocation.watchPosition(
+        function(pos) {
+          var kmh = (typeof pos.coords.speed === 'number' && pos.coords.speed >= 0) ? Math.round(pos.coords.speed * 3.6) : 0;
+          $('spdVal').textContent = String(kmh);
+          $('spdMeta').innerHTML = 'GPS 측정 중<br>눌러서 중지';
+        },
+        function() {
+          speedBtn.classList.remove('on');
+          $('spdMeta').innerHTML = '위치 권한 필요<br>재시도';
+          gpsId = null;
+        },
+        { enableHighAccuracy: true, maximumAge: 1000 }
+      );
+    });
+  }
+
+  function setDim(v) {
+    var n = Number(v) || 0;
+    var range = $('dimRange');
+    range.value = n;
+    range.style.setProperty('--fill', Math.round((n / 60) * 100) + '%');
+    $('dimPct').textContent = n + '%';
+    document.documentElement.style.setProperty('--dim', (n / 100).toFixed(2));
+  }
+
+  function setTheme(c) {
+    var val = c || 'blue';
+    document.documentElement.setAttribute('data-theme', val);
+    document.querySelectorAll('.swatch').forEach(function(s) {
+      s.classList.toggle('active', s.dataset.color === val);
+    });
+  }
+
+  function openSettingsSheet() {
+    var o = state.ota;
+    var busy = o.status === 'checking' || o.status === 'downloading';
+    if (!busy) refreshOtaInfo();
+    $('sheetBg').classList.add('open');
+    updateDockActive();
+  }
+
+  // ---------- 이벤트 연결 ----------
+  function bindEvents() {
+    // 홈
+    $('mapCard').addEventListener('click', launchAA);
+    $('aaBtn').addEventListener('click', function(e) { e.stopPropagation(); launchAA(); });
+    $('autoBackBtn').addEventListener('click', launchAA);
+    $('permBtn').addEventListener('click', openNotificationSettings);
+    $('playBtn').addEventListener('click', function() { doMediaAction('toggle'); });
+    $('prevBtn').addEventListener('click', function() { doMediaAction('prev'); });
+    $('nextBtn').addEventListener('click', function() { doMediaAction('next'); });
+
+    // 볼륨
+    $('volRange').addEventListener('input', function() {
+      state.draggingVolume = true;
+      applyVolume(this.value, false);
+    });
+    $('volRange').addEventListener('change', function() {
+      state.draggingVolume = false;
+      applyVolume(this.value, true);
+      if (!PREVIEW) setTimeout(pullVolumeState, 220);
+    });
+    $('volMute').addEventListener('click', function() {
+      var cur = Math.round(Number(state.volume.percent) || 0);
+      if (cur > 0) {
+        try { localStorage.setItem('kanaro_vol_last', String(cur)); } catch (e) { /* 무시 */ }
+        applyVolume(0, true);
+      } else {
+        var last = 40;
+        try { last = Number(localStorage.getItem('kanaro_vol_last')) || 40; } catch (e) { /* 무시 */ }
+        applyVolume(last, true);
+      }
+      if (!PREVIEW) setTimeout(pullVolumeState, 220);
+    });
+
+    // 전화 탭 세그먼트
+    document.querySelectorAll('.seg-tab').forEach(function(t) {
+      t.addEventListener('click', function() {
+        state.contactTab = t.dataset.tab;
+        document.querySelectorAll('.seg-tab').forEach(function(x) {
+          x.classList.toggle('active', x.dataset.tab === state.contactTab);
+        });
+        if (state.contactTab === 'recent') {
+          if (state.callLogPermission && !state.callLogsLoaded) loadCallLogs();
+          else renderContacts();
+        } else if (!PREVIEW && state.searchQuery.trim()) {
+          loadContacts(state.searchQuery);
+        } else {
+          renderContacts();
+        }
+      });
+    });
+    $('contactSearch').addEventListener('input', function() {
+      state.searchQuery = this.value || '';
+      if (PREVIEW || state.contactTab === 'recent') { renderContacts(); return; }
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function() { loadContacts(state.searchQuery); }, 170);
+    });
+
+    // 독
+    document.querySelectorAll('.dock-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var k = btn.dataset.dock;
+        if (k === 'home' || k === 'phone' || k === 'menu') showPage(k);
+        else if (k === 'aa') launchAA();
+        else if (k === 'navi') launchAppPkg('com.skt.tmap.ku', '티맵');
+        else if (k === 'settings') openSettingsSheet();
+      });
+    });
+
+    // 설정 시트
+    $('permNotifBtn').addEventListener('click', openNotificationSettings);
+    $('permContactsBtn').addEventListener('click', function() {
+      if (state.contactsPermission) openAppSettings();
+      else requestContactsPermission();
+    });
+    $('permCallLogBtn').addEventListener('click', function() {
+      if (state.callLogPermission) openAppSettings();
+      else requestCallLogPermission();
+    });
+    $('otaCheckBtn').addEventListener('click', requestUiUpdateCheck);
+    $('otaResetBtn').addEventListener('click', requestUiReset);
+    $('openSystemSettingsBtn').addEventListener('click', openSystemSettings);
+    $('closeSheet').addEventListener('click', function() {
+      $('sheetBg').classList.remove('open');
+      updateDockActive();
+    });
+    $('sheetBg').addEventListener('click', function(e) {
+      if (e.target === $('sheetBg')) {
+        $('sheetBg').classList.remove('open');
+        updateDockActive();
+      }
+    });
+
+    // 테마 / 밝기
+    document.querySelectorAll('.swatch').forEach(function(s) {
+      s.addEventListener('click', function() {
+        try { localStorage.setItem('kanaro_oem_theme', s.dataset.color); } catch (e) { /* 무시 */ }
+        setTheme(s.dataset.color);
+        toast('테마 색상을 변경했어요');
+      });
+    });
+    $('dimRange').addEventListener('input', function() { setDim(this.value); });
+    $('dimRange').addEventListener('change', function() {
+      try { localStorage.setItem('kanaro_oem_dim', String(this.value)); } catch (e) { /* 무시 */ }
+    });
+  }
+
+  // ---------- 초기화 ----------
+  function initPreview() {
+    state.notificationAccess = true;
+    state.contactsPermission = true;
+    state.callLogPermission = true;
+    state.contactsLoaded = true;
+    state.volume = { current: 9, min: 0, max: 15, percent: 62, muted: false };
+    previewLoadTrack(0, 'playing');
+    state.media.position = 76000;
+    state.mediaBaseAt = Date.now();
+    state.ota = defaultOtaState();
+    loadContacts('');
+    loadCallLogs();
+    refreshOtaInfo();
+  }
+
+  function init() {
+    buildKeypad();
+    buildMenu();
+    bindEvents();
+    bindSpeed();
+    bindDial();
+
+    try { setTheme(localStorage.getItem('kanaro_oem_theme') || 'blue'); } catch (e) { setTheme('blue'); }
+    try { setDim(localStorage.getItem('kanaro_oem_dim') || 0); } catch (e) { setDim(0); }
+
+    tick();
+    setInterval(tick, 15000);
+
+    if (PREVIEW) {
+      initPreview();
+    } else {
+      state.notificationAccess = !!bridgeCall('hasNotificationAccess');
+      state.contactsPermission = !!bridgeCall('hasContactsPermission');
+      state.callLogPermission = !!bridgeCall('hasCallLogPermission');
+      pullMediaState();
+      pullVolumeState();
+      refreshOtaInfo();
+      if (state.contactsPermission) loadContacts('');
+      if (state.callLogPermission) loadCallLogs();
+    }
+
+    renderMedia();
+    renderVolume();
+    renderPermissionUi();
+    renderContacts();
+    updateDial();
+    updateDockActive();
+    renderOtaUi();
+
+    // 진행 바 보간 (미리보기에서는 곡이 끝나면 다음 곡으로)
+    setInterval(function() {
+      var m = state.media || {};
+      if (m.hasSession && m.state === 'playing') {
+        var dur = Number(m.duration) || 0;
+        if (PREVIEW && dur > 0 && currentPosition() >= dur) {
+          demoIndex = (demoIndex + 1) % DEMO_TRACKS.length;
+          previewLoadTrack(demoIndex, 'playing');
+          renderMedia();
+          return;
+        }
+        if (dur > 0) {
+          $('progFill').style.width = Math.max(0, Math.min(100, (currentPosition() / dur) * 100)) + '%';
+        }
+      }
+    }, 500);
+
+    if (PREVIEW) {
+      // 브라우저 미리보기/검수용 훅 (APK 에서는 생성되지 않음)
+      window.__kanaro = {
+        state: state,
+        formatKR: formatKR,
+        formatCallTime: formatCallTime,
+        renderMedia: renderMedia,
+        renderVolume: renderVolume,
+        renderContacts: renderContacts,
+        renderCallLogs: renderCallLogs,
+        renderPermissionUi: renderPermissionUi,
+        renderOtaUi: renderOtaUi,
+        refreshOtaInfo: refreshOtaInfo,
+        loadContacts: loadContacts,
+        loadCallLogs: loadCallLogs,
+        saveContact: saveContact,
+        showPage: showPage,
+        updateDial: updateDial,
+        placeCall: placeCall,
+        requestUiUpdateCheck: requestUiUpdateCheck,
+        requestUiReset: requestUiReset,
+        openSettingsSheet: openSettingsSheet
+      };
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

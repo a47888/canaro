@@ -1,0 +1,7 @@
+{
+  "version": "1.2.0",
+  "build": 3,
+  "url": "https://raw.githubusercontent.com/a47888/canaro/main/ota/index.html",
+  "sha256": "9636c068655eb953eee56503a816b50acb2a84af325186dacde8be97c1435b89",
+  "notes": "v1.2.0 - ccNC 스타일 화면 정비, 최근 통화/연락처 저장, 화면 자동 업데이트"
+}
