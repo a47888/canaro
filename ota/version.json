@@ -1,7 +1,7 @@
 {
-  "version": "1.2.1",
-  "build": 4,
+  "version": "1.2.2",
+  "build": 5,
   "url": "https://raw.githubusercontent.com/a47888/canaro/main/ota/index.html",
-  "sha256": "67b734ad14a1b4ad903bab0fc973dadf0884884f2a39afaefadd0c3ca4710c15",
-  "notes": "v1.2.1 - 런처 자체 연락처 추가·즐겨찾기·편집/삭제 지원 (연락처 앱 없는 환경 대응), 카나로 설정 바로가기, 메뉴 크롬 타일 추가(티맵 제거), 8칸 메뉴 직접 편집, 상단 문구/D-day"
+  "sha256": "2d1f4da1b4f0ba54bfd96cd7a9b64afc39c83db22656cf536efa1e696f9cba35",
+  "notes": "v1.2.2 - 1번 2분할 구조에 2번 럭셔리 미니멀 감성 적용 (투명 독바·울트라씬 시계·미니멀 속도 아크), 날씨 제거, 속도계 자동 상시 작동, 미디어·속도계 자동 실시간 갱신, v1.2.1 기능 전부 유지"
 }
