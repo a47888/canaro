@@ -166,7 +166,7 @@
   /* Live media — 가볍고 고급스러운 글라스 */
   .media-card {
     flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    padding: 14px 18px 12px; border-radius: 22px;
+    padding: 14px 18px 12px; border-radius: 22px; overflow: hidden;
     background: linear-gradient(180deg, rgba(23,29,39,0.62) 0%, rgba(19,24,33,0.40) 100%);
     border: 1px solid rgba(255,255,255,0.055);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 16px 36px rgba(0,0,0,0.24);
@@ -204,16 +204,18 @@
   .track-name { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; color: #eef3fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .track-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .prog-track { position: relative; height: 4px; background: rgba(255,255,255,0.08); border-radius: 999px; }
+  .prog-track { position: relative; height: 4px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
   .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width .3s linear; }
-  .prog-track.indeterminate .prog-fill { width: 30%; transition: none; animation: progSlide 1.7s ease-in-out infinite; }
+  .prog-track.indeterminate .prog-fill { width: 32%; transition: none; animation: progSlide 1.7s ease-in-out infinite; }
   .prog-knob {
     position: absolute; top: 50%; left: 0%; width: 10px; height: 10px; border-radius: 50%;
     background: #f2f7ff; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(102,178,255,0.25);
-    transition: left .3s linear; pointer-events: none;
+    transition: left .3s linear; pointer-events: none; z-index: 2;
   }
   .prog-track.indeterminate .prog-knob { opacity: 0 !important; }
-  @keyframes progSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(360%); } }
+  .prog-track.indeterminate + .prog-knob { opacity: 0 !important; }
+  @keyframes progSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
+  .prog-bar { position: relative; height: 4px; }
   .prog-times { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
 
   .media-btns { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 0; }
@@ -857,7 +859,7 @@
             </div>
             <div class="map-bottom">
               <div class="map-text">
-                <div class="map-title">서울 · 출발 준비 완료</div>
+                <div class="map-title">출발 준비 완료</div>
                 <div class="map-sub">눌러서 안드로이드 오토 실행</div>
               </div>
               <button class="map-cta" id="aaBtn" type="button">
@@ -920,7 +922,7 @@
                 </div>
               </div>
               <div class="media-prog">
-                <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div><span class="prog-knob" id="progKnob"></span></div>
+                <div class="prog-bar"><div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div><span class="prog-knob" id="progKnob"></span></div>
                 <div class="prog-times"><span id="progCur">0:00</span><span id="progDur">0:00</span></div>
               </div>
             </div>
@@ -1049,7 +1051,7 @@
   <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
     <div class="sheet-head">
       <h2>런처 설정</h2>
-      <span class="sheet-ver" id="sheetVer">v1.2.2</span>
+      <span class="sheet-ver" id="sheetVer">v1.2.3</span>
     </div>
     <div class="sheet-grid">
       <div class="sheet-col">
@@ -1096,7 +1098,7 @@
               <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
               화면 업데이트
             </span>
-            <span class="ota-chip" id="otaVersionChip">내장 v1.2.2</span>
+            <span class="ota-chip" id="otaVersionChip">내장 v1.2.3</span>
           </div>
           <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
           <div class="ota-actions">
@@ -1352,8 +1354,8 @@
     volume: { percent: 65, muted: false },
     draggingVolume: false,
     ota: {
-      bundled: '1.2.2', bundledBuild: 5,
-      active: '1.2.2', activeBuild: 5,
+      bundled: '1.2.3', bundledBuild: 6,
+      active: '1.2.3', activeBuild: 6,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: '',
@@ -2813,8 +2815,8 @@
   // ---------- 화면 자동 업데이트 (OTA) UI ----------
   function defaultOtaState() {
     return {
-      bundled: '1.2.2', bundledBuild: 5,
-      active: '1.2.2', activeBuild: 5,
+      bundled: '1.2.3', bundledBuild: 6,
+      active: '1.2.3', activeBuild: 6,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: 'https://raw.githubusercontent.com/a47888/canaro/main/ota/version.json',
@@ -2840,8 +2842,8 @@
         if (d && typeof d === 'object') {
           var prevStatus = state.ota.status;
           var busy = prevStatus === 'checking' || prevStatus === 'downloading';
-          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.2');
-          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 5;
+          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.3');
+          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 6;
           state.ota.active = String(d.active || state.ota.bundled);
           state.ota.activeBuild = Number(d.activeBuild) || 0;
           state.ota.source = d.source === 'ota' ? 'ota' : 'bundled';
@@ -2864,10 +2866,10 @@
     var o = state.ota || {};
     var chip = $('otaVersionChip');
     if (chip) {
-      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.2'));
+      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.3'));
     }
     var ver = $('sheetVer');
-    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.2');
+    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.3');
 
     var st = $('otaStatus');
     if (st) {

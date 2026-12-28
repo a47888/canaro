@@ -1,7 +1,7 @@
 {
-  "version": "1.2.2",
-  "build": 5,
+  "version": "1.2.3",
+  "build": 6,
   "url": "https://raw.githubusercontent.com/a47888/canaro/main/ota/index.html",
-  "sha256": "2d1f4da1b4f0ba54bfd96cd7a9b64afc39c83db22656cf536efa1e696f9cba35",
-  "notes": "v1.2.2 - 1번 2분할 구조에 2번 럭셔리 미니멀 감성 적용 (투명 독바·울트라씬 시계·미니멀 속도 아크), 날씨 제거, 속도계 자동 상시 작동, 미디어·속도계 자동 실시간 갱신, v1.2.1 기능 전부 유지"
+  "sha256": "55734e1bf766b854d24957efbcf71a6d34380c3056a930cd6d472da45f078abe",
+  "notes": "v1.2.3 - 실시간 미디어 재생바 카드 밖 삐져나감 수정(overflow: hidden), 홈 문구 \"출발 준비 완료\"로 간소화"
 }
