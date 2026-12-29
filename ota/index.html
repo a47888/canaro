@@ -918,12 +918,12 @@
                 </div>
                 <div class="disc-meta">
                   <div class="track-name" id="trackTitle">재생 대기 중</div>
-                  <div class="track-sub" id="trackSub">오토·블루투스 연결 대기</div>
+                  <div class="track-sub" id="trackSub">안드로이드 오토 연결 대기</div>
                 </div>
               </div>
               <div class="media-prog">
                 <div class="prog-bar"><div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div><span class="prog-knob" id="progKnob"></span></div>
-                <div class="prog-times"><span id="progCur">0:00</span><span id="progDur">0:00</span></div>
+                <div class="prog-times" id="progTimes"><span id="progCur">0:00</span><span id="progDur">0:00</span></div>
               </div>
             </div>
             <div class="media-btns">
@@ -1051,7 +1051,7 @@
   <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
     <div class="sheet-head">
       <h2>런처 설정</h2>
-      <span class="sheet-ver" id="sheetVer">v1.2.3</span>
+      <span class="sheet-ver" id="sheetVer">v1.2.4</span>
     </div>
     <div class="sheet-grid">
       <div class="sheet-col">
@@ -1098,7 +1098,7 @@
               <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
               화면 업데이트
             </span>
-            <span class="ota-chip" id="otaVersionChip">내장 v1.2.3</span>
+            <span class="ota-chip" id="otaVersionChip">내장 v1.2.4</span>
           </div>
           <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
           <div class="ota-actions">
@@ -1354,8 +1354,8 @@
     volume: { percent: 65, muted: false },
     draggingVolume: false,
     ota: {
-      bundled: '1.2.3', bundledBuild: 6,
-      active: '1.2.3', activeBuild: 6,
+      bundled: '1.2.4', bundledBuild: 7,
+      active: '1.2.4', activeBuild: 7,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: '',
@@ -1467,12 +1467,16 @@
       if (m.artist) parts.push(m.artist);
       if (m.appName) parts.push(m.appName);
       sub = parts.length ? parts.join(' · ') : '재생 중';
-    } else if (audioActive) {
-      title = 'Android Auto / Bluetooth';
-      sub = '오토·블루투스에서 재생 중';
+    } else if (!hasSession && audioActive) {
+      // Android Auto / Carlink / Bluetooth: 폰에서 넘어오는 오디오만 감지되는 상태
+      title = '안드로이드 오토 재생 중';
+      sub = '휴대폰 미디어 연결됨';
+    } else if (hasSession) {
+      title = m.appName || '재생 중';
+      sub = '재생 중';
     } else {
       title = '재생 대기 중';
-      sub = access ? '오토·블루투스에서 재생을 시작해 보세요' : '연동 권한을 켜면 곡 정보가 표시돼요';
+      sub = access ? '안드로이드 오토 연결 대기' : '연동 권한을 켜면 재생 상태가 표시돼요';
     }
 
     $('trackTitle').textContent = title;
@@ -1487,7 +1491,7 @@
       $('homeMediaSrc').style.display = '';
       $('homeMediaSrc').textContent = hasSession && m.appName
         ? m.appName
-        : (audioActive ? '오토 · Bluetooth' : '연결됨');
+        : (audioActive ? 'Android Auto' : '연결됨');
     }
 
     // 재생 아이콘
@@ -1503,7 +1507,7 @@
 
     // 상단 상태 텍스트
     $('topMode').textContent = playing
-      ? ((hasSession && m.appName) ? m.appName : '미디어 재생 중')
+      ? ((hasSession && m.appName) ? m.appName : ((!hasSession && audioActive) ? 'Android Auto' : '미디어 재생 중'))
       : '오토 대기';
   }
 
@@ -1513,7 +1517,7 @@
     var playing = mediaPlaying();
     var dur = Number(m.duration) || 0;
     var track = $('progTrack'), fill = $('progFill'), knob = $('progKnob');
-    var curEl = $('progCur'), durEl = $('progDur');
+    var curEl = $('progCur'), durEl = $('progDur'), timesEl = $('progTimes');
     if (!track || !fill) return;
     if (hasSession && dur > 0) {
       var pos = Math.max(0, Math.min(dur, currentPosition()));
@@ -1521,17 +1525,22 @@
       track.classList.remove('indeterminate');
       fill.style.width = pct + '%';
       if (knob) { knob.style.left = pct + '%'; knob.style.opacity = '1'; }
+      if (timesEl) timesEl.style.visibility = 'visible';
       if (curEl) curEl.textContent = formatTime(pos);
       if (durEl) durEl.textContent = formatTime(dur);
     } else if (playing) {
+      // 세션 곡 시간을 모를 때(Android Auto 등)는 흐르는 바만 보여주고 0:00 / 0:00 시간은 숨긴다
       track.classList.add('indeterminate');
       fill.style.width = '';
-      if (curEl) curEl.textContent = '0:00';
-      if (durEl) durEl.textContent = '0:00';
+      if (knob) { knob.style.left = '0%'; knob.style.opacity = '0'; }
+      if (timesEl) timesEl.style.visibility = 'hidden';
+      if (curEl) curEl.textContent = '';
+      if (durEl) durEl.textContent = '';
     } else {
       track.classList.remove('indeterminate');
       fill.style.width = '0%';
       if (knob) { knob.style.left = '0%'; knob.style.opacity = '0'; }
+      if (timesEl) timesEl.style.visibility = 'visible';
       if (curEl) curEl.textContent = '0:00';
       if (durEl) durEl.textContent = dur > 0 ? formatTime(dur) : '0:00';
     }
@@ -2815,8 +2824,8 @@
   // ---------- 화면 자동 업데이트 (OTA) UI ----------
   function defaultOtaState() {
     return {
-      bundled: '1.2.3', bundledBuild: 6,
-      active: '1.2.3', activeBuild: 6,
+      bundled: '1.2.4', bundledBuild: 7,
+      active: '1.2.4', activeBuild: 7,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: 'https://raw.githubusercontent.com/a47888/canaro/main/ota/version.json',
@@ -2842,8 +2851,8 @@
         if (d && typeof d === 'object') {
           var prevStatus = state.ota.status;
           var busy = prevStatus === 'checking' || prevStatus === 'downloading';
-          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.3');
-          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 6;
+          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.4');
+          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 7;
           state.ota.active = String(d.active || state.ota.bundled);
           state.ota.activeBuild = Number(d.activeBuild) || 0;
           state.ota.source = d.source === 'ota' ? 'ota' : 'bundled';
@@ -2866,10 +2875,10 @@
     var o = state.ota || {};
     var chip = $('otaVersionChip');
     if (chip) {
-      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.3'));
+      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.4'));
     }
     var ver = $('sheetVer');
-    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.3');
+    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.4');
 
     var st = $('otaStatus');
     if (st) {

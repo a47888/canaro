@@ -1,7 +1,7 @@
 {
-  "version": "1.2.3",
-  "build": 6,
+  "version": "1.2.4",
+  "build": 7,
   "url": "https://raw.githubusercontent.com/a47888/canaro/main/ota/index.html",
-  "sha256": "55734e1bf766b854d24957efbcf71a6d34380c3056a930cd6d472da45f078abe",
-  "notes": "v1.2.3 - 실시간 미디어 재생바 카드 밖 삐져나감 수정(overflow: hidden), 홈 문구 \"출발 준비 완료\"로 간소화"
+  "sha256": "a5ae35e016a4b7ad26512307a68b313d116f6cdeed32276ff9ea90ed4239f687",
+  "notes": "v1.2.4 - 안드로이드 오토 재생 표시 개선: 오토로 음악 재생 중일 때 \"안드로이드 오토 재생 중 · 휴대폰 미디어 연결됨\"과 Android Auto 표시, 길이를 모를 때 0:00 시간 숨김"
 }
