@@ -1,7 +1,7 @@
 {
-  "version": "1.2.4",
-  "build": 7,
+  "version": "1.2.5",
+  "build": 8,
   "url": "https://raw.githubusercontent.com/a47888/canaro/main/ota/index.html",
-  "sha256": "a5ae35e016a4b7ad26512307a68b313d116f6cdeed32276ff9ea90ed4239f687",
-  "notes": "v1.2.4 - 안드로이드 오토 재생 표시 개선: 오토로 음악 재생 중일 때 \"안드로이드 오토 재생 중 · 휴대폰 미디어 연결됨\"과 Android Auto 표시, 길이를 모를 때 0:00 시간 숨김"
+  "sha256": "d2bfe17c1e0a65bbba88378c74a48676fef65872546c7891601338f50b158e56",
+  "notes": "v1.2.5 - 안드로이드 오토 재생 우선 감지: 일시정지·정지된 로컬 미디어 세션이 남아 있어도 오토 오디오가 재생 중이면 \"안드로이드 오토 재생 중 · 휴대폰 미디어 연결됨\"과 Android Auto 표시, 흐르는 바 유지·시간 숨김"
 }

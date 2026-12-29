@@ -1051,7 +1051,7 @@
   <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-label="런처 설정">
     <div class="sheet-head">
       <h2>런처 설정</h2>
-      <span class="sheet-ver" id="sheetVer">v1.2.4</span>
+      <span class="sheet-ver" id="sheetVer">v1.2.5</span>
     </div>
     <div class="sheet-grid">
       <div class="sheet-col">
@@ -1098,7 +1098,7 @@
               <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
               화면 업데이트
             </span>
-            <span class="ota-chip" id="otaVersionChip">내장 v1.2.4</span>
+            <span class="ota-chip" id="otaVersionChip">내장 v1.2.5</span>
           </div>
           <div class="ota-status" id="otaStatus">새 화면을 자동으로 확인하고 적용해요</div>
           <div class="ota-actions">
@@ -1354,8 +1354,8 @@
     volume: { percent: 65, muted: false },
     draggingVolume: false,
     ota: {
-      bundled: '1.2.4', bundledBuild: 7,
-      active: '1.2.4', activeBuild: 7,
+      bundled: '1.2.5', bundledBuild: 8,
+      active: '1.2.5', activeBuild: 8,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: '',
@@ -1435,10 +1435,30 @@
   // ---------- 미디어 ----------
   var demoIndex = 0;
 
+  // v1.2.5: 안드로이드 오토(Carlink/Zlink)·블루투스 계열 앱인지 판별
+  function isAutoPackage(m) {
+    var s = (((m && m.packageName) || '') + ' ' + ((m && m.appName) || '')).toLowerCase();
+    var keys = ['carlink', 'zlink', 'android.projection', 'gearhead', 'bluetooth', 'syu.bt', 'avrcp', 'auto'];
+    for (var i = 0; i < keys.length; i++) {
+      if (s.indexOf(keys[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  // v1.2.5: 오래된·일시정지된 로컬 세션이 남아 있어도 실제 오디오(audioActive)가 흐르면 재생 중으로 본다
   function mediaPlaying() {
     var m = state.media || {};
-    if (m.hasSession) return m.state === 'playing' || m.state === 'buffering';
-    return !!m.audioActive;   // Android Auto / Bluetooth 폴백
+    if (m.hasSession && (m.state === 'playing' || m.state === 'buffering')) return true;
+    return !!m.audioActive;   // Android Auto / Bluetooth 등: 세션이 없거나 일시정지 상태여도 실제 오디오가 흐르면 재생 중
+  }
+
+  // v1.2.5: 안드로이드 오토(휴대폰) 오디오가 재생 중인지 판별 — 로컬 세션 상태와 무관하게 우선 적용
+  function isAndroidAutoPlayback() {
+    var m = state.media || {};
+    var sessionPlaying = !!(m.hasSession && (m.state === 'playing' || m.state === 'buffering'));
+    if (sessionPlaying && isAutoPackage(m)) return true;
+    if (m.audioActive && !sessionPlaying) return true;   // 로컬 세션이 없거나 일시정지·정지 상태인데 오토 오디오가 재생 중
+    return false;
   }
 
   function currentPosition() {
@@ -1458,19 +1478,20 @@
     var hasSession = !!m.hasSession;
     var audioActive = !!m.audioActive;
     var playing = mediaPlaying();
+    var auto = isAndroidAutoPlayback();
     var dur = Number(m.duration) || 0;
 
+    // v1.2.5 우선순위: ① 안드로이드 오토 재생 → ② 실제 로컬 세션 → ③ 대기
     var title, sub;
-    if (hasSession && (m.title || m.artist)) {
+    if (auto) {
+      title = '안드로이드 오토 재생 중';
+      sub = '휴대폰 미디어 연결됨';
+    } else if (hasSession && (m.title || m.artist)) {
       title = m.title || m.appName || '재생 중';
       var parts = [];
       if (m.artist) parts.push(m.artist);
       if (m.appName) parts.push(m.appName);
       sub = parts.length ? parts.join(' · ') : '재생 중';
-    } else if (!hasSession && audioActive) {
-      // Android Auto / Carlink / Bluetooth: 폰에서 넘어오는 오디오만 감지되는 상태
-      title = '안드로이드 오토 재생 중';
-      sub = '휴대폰 미디어 연결됨';
     } else if (hasSession) {
       title = m.appName || '재생 중';
       sub = '재생 중';
@@ -1489,9 +1510,9 @@
     } else {
       $('permBtn').style.display = 'none';
       $('homeMediaSrc').style.display = '';
-      $('homeMediaSrc').textContent = hasSession && m.appName
-        ? m.appName
-        : (audioActive ? 'Android Auto' : '연결됨');
+      $('homeMediaSrc').textContent = auto
+        ? 'Android Auto'
+        : ((hasSession && m.appName) ? m.appName : '연결됨');
     }
 
     // 재생 아이콘
@@ -1506,20 +1527,31 @@
     renderProgress();
 
     // 상단 상태 텍스트
-    $('topMode').textContent = playing
-      ? ((hasSession && m.appName) ? m.appName : ((!hasSession && audioActive) ? 'Android Auto' : '미디어 재생 중'))
-      : '오토 대기';
+    $('topMode').textContent = auto
+      ? 'Android Auto'
+      : (playing
+        ? ((hasSession && m.appName) ? m.appName : '미디어 재생 중')
+        : '오토 대기');
   }
 
   function renderProgress() {
     var m = state.media || {};
     var hasSession = !!m.hasSession;
     var playing = mediaPlaying();
+    var auto = isAndroidAutoPlayback();
     var dur = Number(m.duration) || 0;
     var track = $('progTrack'), fill = $('progFill'), knob = $('progKnob');
     var curEl = $('progCur'), durEl = $('progDur'), timesEl = $('progTimes');
     if (!track || !fill) return;
-    if (hasSession && dur > 0) {
+    if (auto || (playing && (!hasSession || dur <= 0))) {
+      // 안드로이드 오토 등 곡 길이를 모르는 재생: 흐르는 바만 보여주고 0:00 / 0:00 시간은 숨긴다
+      track.classList.add('indeterminate');
+      fill.style.width = '';
+      if (knob) { knob.style.left = '0%'; knob.style.opacity = '0'; }
+      if (timesEl) timesEl.style.visibility = 'hidden';
+      if (curEl) curEl.textContent = '';
+      if (durEl) durEl.textContent = '';
+    } else if (hasSession && dur > 0) {
       var pos = Math.max(0, Math.min(dur, currentPosition()));
       var pct = Math.max(0, Math.min(100, (pos / dur) * 100));
       track.classList.remove('indeterminate');
@@ -1528,14 +1560,6 @@
       if (timesEl) timesEl.style.visibility = 'visible';
       if (curEl) curEl.textContent = formatTime(pos);
       if (durEl) durEl.textContent = formatTime(dur);
-    } else if (playing) {
-      // 세션 곡 시간을 모를 때(Android Auto 등)는 흐르는 바만 보여주고 0:00 / 0:00 시간은 숨긴다
-      track.classList.add('indeterminate');
-      fill.style.width = '';
-      if (knob) { knob.style.left = '0%'; knob.style.opacity = '0'; }
-      if (timesEl) timesEl.style.visibility = 'hidden';
-      if (curEl) curEl.textContent = '';
-      if (durEl) durEl.textContent = '';
     } else {
       track.classList.remove('indeterminate');
       fill.style.width = '0%';
@@ -2824,8 +2848,8 @@
   // ---------- 화면 자동 업데이트 (OTA) UI ----------
   function defaultOtaState() {
     return {
-      bundled: '1.2.4', bundledBuild: 7,
-      active: '1.2.4', activeBuild: 7,
+      bundled: '1.2.5', bundledBuild: 8,
+      active: '1.2.5', activeBuild: 8,
       source: 'bundled',
       otaVersion: '', otaBuild: 0, installedAt: 0, notes: '',
       manifestUrl: 'https://raw.githubusercontent.com/a47888/canaro/main/ota/version.json',
@@ -2851,8 +2875,8 @@
         if (d && typeof d === 'object') {
           var prevStatus = state.ota.status;
           var busy = prevStatus === 'checking' || prevStatus === 'downloading';
-          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.4');
-          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 7;
+          state.ota.bundled = String(d.bundled || state.ota.bundled || '1.2.5');
+          state.ota.bundledBuild = Number(d.bundledBuild) || state.ota.bundledBuild || 8;
           state.ota.active = String(d.active || state.ota.bundled);
           state.ota.activeBuild = Number(d.activeBuild) || 0;
           state.ota.source = d.source === 'ota' ? 'ota' : 'bundled';
@@ -2875,10 +2899,10 @@
     var o = state.ota || {};
     var chip = $('otaVersionChip');
     if (chip) {
-      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.4'));
+      chip.textContent = o.source === 'ota' ? ('업데이트 v' + o.active) : ('내장 v' + (o.bundled || '1.2.5'));
     }
     var ver = $('sheetVer');
-    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.4');
+    if (ver) ver.textContent = 'v' + (o.active || o.bundled || '1.2.5');
 
     var st = $('otaStatus');
     if (st) {
@@ -3421,7 +3445,7 @@
     // 진행 바 보간 (미리보기에서는 곡이 끝나면 다음 곡으로)
     setInterval(function() {
       var m = state.media || {};
-      if (m.hasSession && m.state === 'playing') {
+      if (m.hasSession && m.state === 'playing' && !isAndroidAutoPlayback()) {
         var dur = Number(m.duration) || 0;
         if (PREVIEW && dur > 0 && currentPosition() >= dur) {
           demoIndex = (demoIndex + 1) % DEMO_TRACKS.length;
